@@ -58,6 +58,7 @@ test('cache and home screen assets are local', () => {
   for (const f of files) assert.ok(f.startsWith('./') && existsSync(f), f);
   for (const [,url] of read('index.html').matchAll(/(?:href|src)="(\.\/[^"]+)"/g)) assert.ok(files.has(url),url);
   const manifest=JSON.parse(read('manifest.webmanifest'));
+  assert.equal(manifest.orientation,'portrait-primary');
   assert.equal(manifest.scope,'./');
   assert.equal(manifest.start_url,'./');
   for (const icon of manifest.icons) assert.ok(files.has(icon.src), icon.src);
@@ -160,11 +161,18 @@ test('only a click checks for updates and the drink survives installation', asyn
 test('reserve extra space below the top inset and provide public names for every locale', () => {
   assert.match(read('index.html'), /viewport-fit=cover/);
   const css = read('style.css');
-  assert.match(css, /calc\(env\(safe-area-inset-top,\s*0px\) \+ var\(--top-gap\)\)/);
+  assert.ok(css.includes('top:calc(var(--top) + var(--top-gap))'));
+  for(const [turn,angle,edge] of [[90,-90,'west'],[180,180,'south'],[270,90,'east']]){
+    const rule=css.split(':root[data-turn="'+turn+'"] {').find(part=>part.split('}')[0].includes('--angle:'+angle+'deg'));
+    assert.ok(rule?.split('}')[0].includes('--top:var(--'+edge+')'));
+  }
   assert.match(css, /--top-gap:\s*[1-9]\d*px/);
   const names = JSON.parse(read('tools/directory-names.json'));
   assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
-  for (const label of Object.values(names)) assert.ok(typeof label === 'string' && label.trim());
+  for(const label of Object.values(names)) assert.ok(label.trim() && label!=='webDrinks');
+  assert.equal(names['zh-TW'],'飲料杯');
+  assert.equal(names['zh-CN'],'饮料杯');
+  assert.equal(names.en,'Drinking Glass');
 });
 import './physics.test.mjs';
 

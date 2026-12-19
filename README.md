@@ -6,7 +6,7 @@ A virtual glass for iPhone, iPad, Android phones and tablets, and desktop browse
 
 ## Controls and limitations
 
-- On a touch device, tap the tilted phone icon if shown and allow motion access. Hold the device upright first. Side tilt follows gravity. Tilting the top toward your mouth also pours. If the screen rotates while drinking, you can use your device’s rotation lock. Setting the glass down flat after lifting it may pour out the drink.
+- On a touch device, tap the tilted phone icon if shown and allow motion access. Hold the device upright first. Side tilt follows gravity. Tilting the top toward your mouth also pours. On phones and tablets, the glass compensates for reported screen rotations so the rim stays at the same end of the device. Browser controls may still rotate. Setting the glass down flat after lifting it may pour out the drink.
 - Motion depends on browser permissions, available sensors and a secure context. A local network HTTP link supports touch even when sensors are unavailable. Drag across the glass or hold an arrow key to pour, then release. Tap to stir.
 - Sound is synthesized after interaction. Check the speaker button, system mute and volume. Backgrounding or locking the device can suspend the simulation and sound.
 - The language, last drink and sound preference are stored locally when available. A new visit starts with a full glass. No account, microphone, tracking or external assets. Sensor data stays on the device. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs IP addresses for security.

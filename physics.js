@@ -50,6 +50,28 @@ const Liquid = (() => {
     }
   }
 
+  // Some tablets use landscape as zero. Remember their primary portrait
+  // angle across changes so the liquid never follows a browser rotation.
+  function orientation(angle,type,portrait) {
+    const a=(angle+360)%360;
+    if(portrait===undefined||type?.startsWith('portrait')){
+      const nativeLandscape=type && (type.startsWith('landscape')===(a%180===0));
+      portrait=0;
+      if(nativeLandscape){
+        portrait=type==='portrait-primary'?a:type==='portrait-secondary'?(a+180)%360:90;
+      }
+    }
+    return {portrait,turn:(a-portrait+360)%360};
+  }
+
+  // Undo the CSS counter-rotation for touch gestures (+y down).
+  function toCup(x,y,turn){
+    if(turn===90)return {x:-y,y:x};
+    if(turn===180)return {x:-x,y:-y};
+    if(turn===270)return {x:y,y:-x};
+    return {x,y};
+  }
+
   function gravity(beta,gamma,rotation) {
     const r = Math.PI/180, b=beta*r, g=gamma*r, a=rotation*r;
     const x = Math.cos(b)*Math.sin(g), y=Math.sin(b);
@@ -68,6 +90,6 @@ const Liquid = (() => {
     if (g.y<0) return side*Math.max(sip,Math.PI/2);
     return side*Math.max(roll, sip);
   }
-  return {clamp, full, create, plane, step, gravity, tilt};
+  return {clamp, full, create, plane, step, orientation, toCup, gravity, tilt};
 })();
 if (typeof module !== 'undefined') module.exports = Liquid;

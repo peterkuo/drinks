@@ -15,6 +15,28 @@
   color:#223739;
   background:#eaf2f2;
   --top-gap:40px;
+  --angle:0deg; --w:100vw; --h:100vh;
+  --north:env(safe-area-inset-top,0px); --east:env(safe-area-inset-right,0px);
+  --south:env(safe-area-inset-bottom,0px); --west:env(safe-area-inset-left,0px);
+  --top:var(--north); --right:var(--east); --bottom:var(--south); --left:var(--west);
+}
+:root[data-turn="90"],:root[data-turn="270"] { --w:100vh; --h:100vw }
+@supports (height:100dvh) {
+  :root { --h:100dvh }
+  :root[data-turn="90"],:root[data-turn="270"] { --w:100dvh }
+}
+:root[data-turn="90"] {
+  --angle:-90deg; --top:var(--west); --right:var(--north); --bottom:var(--east); --left:var(--south);
+}
+:root[data-turn="180"] {
+  --angle:180deg; --top:var(--south); --right:var(--west); --bottom:var(--north); --left:var(--east);
+}
+:root[data-turn="270"] {
+  --angle:90deg; --top:var(--east); --right:var(--south); --bottom:var(--west); --left:var(--north);
+}
+main,dialog {
+  position:fixed; inset:50% auto auto 50%; margin:0;
+  transform:translate(-50%,-50%) rotate(var(--angle));
 }
 body {
   margin:0; height:100vh; height:100dvh; overflow:hidden;
@@ -22,8 +44,7 @@ body {
     linear-gradient(165deg,#dfe9e9,#cbdadc 80%,#dfebeb);
 }
 main {
-  position:relative; height:100%; margin:auto; container-type:inline-size;
-  width:min(100%,76vh); width:min(100%,76dvh);
+  height:var(--h); width:min(var(--w),var(--h) * .76); container-type:inline-size;
   -webkit-user-select:none;user-select:none;
 }
 body:has([data-drink="beer"]),body:has([data-drink="milk"]) { background:linear-gradient(145deg,#fffaf0,#e1d8c9) }
@@ -39,10 +60,10 @@ button:active { transform:scale(.94) }
 svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; flex:none }
 header {
   position:absolute;
-  left:max(6%,env(safe-area-inset-left,0px));
-  right:max(6%,env(safe-area-inset-right,0px));
-  --top-gap:max(42px,min(11cqw,7.5dvh));
-  top:calc(env(safe-area-inset-top, 0px) + var(--top-gap));
+  left:max(6%,var(--left));
+  right:max(6%,var(--right));
+  --top-gap:max(42px,min(11cqw,var(--h) * .075));
+  top:calc(var(--top) + var(--top-gap));
   display:flex; align-items:center; gap:clamp(0px,calc(5cqw - 16px),9px);
   pointer-events:none; transition:opacity .3s;
 }
@@ -65,13 +86,14 @@ header button:active, header button:focus-visible { color:#1c3436; background:#f
   header button:hover { color:#1c3436; background:#ffffff52 }
 }
 @container (max-width:312px) {
-  header { left:max(3%,env(safe-area-inset-left,0px)); right:max(3%,env(safe-area-inset-right,0px)) }
+  header { left:max(3%,var(--left)); right:max(3%,var(--right)) }
   #version { font-size:11px; margin-inline-start:0 }
   #pick { width:44px }
 }
 #notice { position:absolute; top:42%; left:50%; transform:translate(-50%,-50%); text-align:center; margin:0; width:max-content; max-width:75%; border-radius:20px; padding:10px 18px; background:#fffffff0; pointer-events:none; font-size:14px; box-shadow:0 6px 24px #122f3815 }
 #notice:empty { display:none }
-dialog { color:inherit; background:#fbfcfa; width:min(92%,420px); padding:0 24px 22px; border:none; border-radius:26px; max-height:calc(92dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); box-shadow:0 16px 70px #09253735; overscroll-behavior:contain }
+dialog { color:inherit; background:#fbfcfa; max-width:none; width:min(var(--w) * .92 - var(--left) - var(--right),420px); padding:0 24px 22px; border:none; border-radius:26px; max-height:calc(var(--h) * .92 - var(--top) - var(--bottom)); box-shadow:0 16px 70px #09253735; overscroll-behavior:contain }
+#guideBox { transform:translate(-50%,-50%) rotate(var(--angle)) translate(calc((var(--left) - var(--right)) / 2),calc((var(--top) - var(--bottom)) / 2)) }
 dialog::backdrop { background:#0c222846; backdrop-filter:blur(6px) }
 form,label { display:flex; align-items:center; justify-content:space-between; gap:12px }
 form { position:sticky; top:0; background:#fbfcfa; padding:14px 0 8px; z-index:1 }
@@ -88,11 +110,13 @@ a { color:#215862; text-underline-offset:3px }
 footer { border-top:1px solid #19383d20; font-size:14px }
 pre { white-space:pre-wrap;overflow-wrap:anywhere }
 #picker {
-  --edge: max(12px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
-  --menu-width: min(300px,100vw - 2 * var(--edge));
+  --edge: max(12px,var(--left),var(--right));
+  --menu-width: min(300px,var(--w) - 2 * var(--edge));
   width:var(--menu-width); margin:0; padding:0 12px 12px;
-  inset:var(--menu-top) auto auto clamp(var(--edge),var(--anchor) - var(--menu-width) / 2,100vw - var(--menu-width) - var(--edge));
-  max-height:calc(100dvh - var(--menu-top) - env(safe-area-inset-bottom,0px) - 10px);
+  --menu-left:clamp(var(--edge),var(--anchor) - var(--menu-width) / 2,var(--w) - var(--menu-width) - var(--edge));
+  transform-origin:0 0;
+  transform:rotate(var(--angle)) translate(calc(var(--menu-left) - var(--w) / 2),calc(var(--menu-top) - var(--h) / 2));
+  max-height:calc(var(--h) - var(--menu-top) - var(--bottom) - 10px);
   border-radius:20px; background:#f9fcfbf5; box-shadow:0 12px 36px #1832382b;
 }
 #picker::backdrop { background:#122c3617; backdrop-filter:none }
@@ -104,23 +128,17 @@ pre { white-space:pre-wrap;overflow-wrap:anywhere }
 #drinks button[aria-pressed=true]::after { content:'✓'; margin-inline-start:auto }
 #drinks button:hover { background:#d7e9e8 }
 #drinks canvas { width:33px;height:38px;flex:none }
-@media (max-height:600px) {
-  main { width:min(100%,max(290px,90vh)) }
-  header { --top-gap:max(28px,min(11cqw,7.5dvh)) }
-  #drinks button { padding-block:3px }
-}
-@media (max-height:430px) and (min-width:480px) {
-  #picker { --menu-width:min(484px,100vw - 2 * var(--edge)); padding:0 8px 8px }
-  #picker form { padding:0 }
-  #drinks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 6px }
-  #drinks button { gap:6px; font-size:14px; line-height:1.25; padding:3px 7px; overflow-wrap:anywhere }
-  #drinks canvas { width:28px; height:32px }
-}
+:root[data-short] main { width:min(var(--w),max(290px,var(--h) * .9)) }
+:root[data-short] header { --top-gap:max(28px,min(11cqw,var(--h) * .075)) }
+:root[data-short] #drinks button { padding-block:3px }
+:root[data-wide] #picker { --menu-width:min(484px,var(--w) - 2 * var(--edge)); padding:0 8px 8px }
+:root[data-wide] #picker form { padding:0 }
+:root[data-wide] #drinks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 6px }
+:root[data-wide] #drinks button { gap:6px; font-size:14px; line-height:1.25; padding:3px 7px; overflow-wrap:anywhere }
+:root[data-wide] #drinks canvas { width:28px; height:32px }
 @media (pointer:coarse) {
-  main { width:100% }
-}
-@media (orientation:landscape) and (pointer:coarse) {
-  header { --top-gap:max(28px,6.4dvh) }
+  :root main, :root[data-short] main { width:var(--w) }
+  :root[data-landscape] header { --top-gap:max(28px,var(--h) * .064) }
 }
 @media(prefers-reduced-motion:reduce) {
   * { transition:none!important;animation:none!important }
@@ -849,6 +867,28 @@ const Liquid = (() => {
     }
   }
 
+  // Some tablets use landscape as zero. Remember their primary portrait
+  // angle across changes so the liquid never follows a browser rotation.
+  function orientation(angle,type,portrait) {
+    const a=(angle+360)%360;
+    if(portrait===undefined||type?.startsWith('portrait')){
+      const nativeLandscape=type && (type.startsWith('landscape')===(a%180===0));
+      portrait=0;
+      if(nativeLandscape){
+        portrait=type==='portrait-primary'?a:type==='portrait-secondary'?(a+180)%360:90;
+      }
+    }
+    return {portrait,turn:(a-portrait+360)%360};
+  }
+
+  // Undo the CSS counter-rotation for touch gestures (+y down).
+  function toCup(x,y,turn){
+    if(turn===90)return {x:-y,y:x};
+    if(turn===180)return {x:-x,y:-y};
+    if(turn===270)return {x:y,y:-x};
+    return {x,y};
+  }
+
   function gravity(beta,gamma,rotation) {
     const r = Math.PI/180, b=beta*r, g=gamma*r, a=rotation*r;
     const x = Math.cos(b)*Math.sin(g), y=Math.sin(b);
@@ -867,7 +907,7 @@ const Liquid = (() => {
     if (g.y<0) return side*Math.max(sip,Math.PI/2);
     return side*Math.max(roll, sip);
   }
-  return {clamp, full, create, plane, step, gravity, tilt};
+  return {clamp, full, create, plane, step, orientation, toCup, gravity, tilt};
 })();
 if (typeof module !== 'undefined') module.exports = Liquid;
 </script>
@@ -1518,10 +1558,34 @@ function resetInput(){
   drag=null;key=0;target=0;force=0;lastTarget=0;settings.armed=false;
   audio.hush();tick=0;main.classList.remove('pouring');
 }
+// Like webDice, keep sensor readings in the device's portrait frame.
+// A browser rotation only changes how that frame maps to the viewport.
+const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0 && !matchMedia('(hover:hover)').matches;
+let portrait,turn=0;
+function orient(){
+  if(touch){
+    const info=screen.orientation;
+    const frame=Liquid.orientation(info?.angle??window.orientation??0,info?.type,portrait);
+    portrait=frame.portrait;
+    if(turn!==frame.turn)drag=null;
+    turn=frame.turn;
+  }
+  const root=document.documentElement;
+  root.dataset.turn=turn;
+  const sideways=turn===90||turn===270;
+  const w=sideways?document.body.clientHeight:root.clientWidth;
+  const h=sideways?root.clientWidth:document.body.clientHeight;
+  root.toggleAttribute('data-short',h<=600);
+  root.toggleAttribute('data-wide',h<=430&&w>=480);
+  root.toggleAttribute('data-landscape',w>h);
+  if(picker.open)positionPicker();
+}
 function positionPicker(){
-  const anchor=el('pick').getBoundingClientRect();
-  picker.style.setProperty('--anchor', (anchor.left+anchor.width/2)+'px');
-  picker.style.setProperty('--menu-top', (anchor.bottom+4)+'px');
+  const button=el('pick'),header=button.offsetParent;
+  const width=turn%180?document.body.clientHeight:document.documentElement.clientWidth;
+  const x=(width-main.clientWidth)/2+header.offsetLeft+button.offsetLeft+button.offsetWidth/2;
+  picker.style.setProperty('--anchor',x+'px');
+  picker.style.setProperty('--menu-top',(header.offsetTop+button.offsetTop+button.offsetHeight+4)+'px');
 }
 el('pick').onclick=()=>{
   resetInput();
@@ -1531,7 +1595,9 @@ el('pick').onclick=()=>{
   picker.querySelector('[aria-pressed=true]').focus();
 };
 picker.onclose=()=>el('pick').setAttribute('aria-expanded','false');
-window.addEventListener('resize',()=>{if(picker.open)positionPicker()});
+screen.orientation?.addEventListener?.('change',orient);
+window.addEventListener('orientationchange',orient);
+window.addEventListener('resize',orient);
 el('help').onclick=()=>{
   resetInput();
   el('motionGuide').hidden=motion.hidden;
@@ -1553,9 +1619,9 @@ cup.onpointerdown=e=>{
 };
 cup.onpointermove=e=>{
   if(!drag||drag.id!==e.pointerId)return;
-  const dx=e.clientX-drag.x, dy=drag.y-e.clientY;
+  const {x:dx,y:dy}=Liquid.toCup(e.clientX-drag.x,e.clientY-drag.y,turn);
   const k=Math.min(cup.clientWidth,cup.clientHeight);
-  const v=Math.abs(dx)>Math.abs(dy)?dx:dy;
+  const v=Math.abs(dx)>Math.abs(dy)?dx:-dy;
   const next=Liquid.clamp(v/k*4.6,-2.38,2.38);
   force=Math.max(force,Math.min(1,Math.abs(next-drag.value)*3));
   drag.value=next;
@@ -1563,7 +1629,9 @@ cup.onpointermove=e=>{
 cup.onlostpointercapture=e=>{
   if(drag?.id!==e.pointerId)return;
   if(Math.abs(drag.value)<.08 && performance.now()-drag.start<320){
-    force=1;s.speed+=e.clientX<cup.getBoundingClientRect().left+cup.clientWidth*.5?-2.85:2.85;
+    const r=cup.getBoundingClientRect();
+    const point=Liquid.toCup(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,turn);
+    force=1;s.speed+=point.x<0?-2.85:2.85;
   }
   drag=null;
 };
@@ -1578,8 +1646,7 @@ document.addEventListener('visibilitychange',resetInput);
 
 function onOrientation(e){
   if(!enabled||paused()||!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return;
-  const rotation=screen.orientation?.angle??window.orientation??0;
-  const g=Liquid.gravity(e.beta,e.gamma,rotation);
+  const g=Liquid.gravity(e.beta,e.gamma,portrait??0);
   const now=performance.now();
   if(!available){
     available=true;clearTimeout(sensorTimer);
@@ -1639,9 +1706,10 @@ function draw(now){
   requestAnimationFrame(draw);
 }
 translate(); main.dataset.drink=kind;
+orient();
 view.resize(kind);
 new ResizeObserver(()=>{view.resize(kind);view.render(s,0)}).observe(cup);
-if(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0 && !matchMedia('(hover:hover)').matches){
+if(touch){
   motion.hidden=false;
   if(isSecureContext && window.DeviceOrientationEvent && !window.DeviceOrientationEvent.requestPermission)startMotion(true);
   else if(!isSecureContext||!window.DeviceOrientationEvent){motion.hidden=true;notice('fallback')}

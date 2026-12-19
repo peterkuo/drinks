@@ -105,10 +105,34 @@ function resetInput(){
   drag=null;key=0;target=0;force=0;lastTarget=0;settings.armed=false;
   audio.hush();tick=0;main.classList.remove('pouring');
 }
+// Like webDice, keep sensor readings in the device's portrait frame.
+// A browser rotation only changes how that frame maps to the viewport.
+const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0 && !matchMedia('(hover:hover)').matches;
+let portrait,turn=0;
+function orient(){
+  if(touch){
+    const info=screen.orientation;
+    const frame=Liquid.orientation(info?.angle??window.orientation??0,info?.type,portrait);
+    portrait=frame.portrait;
+    if(turn!==frame.turn)drag=null;
+    turn=frame.turn;
+  }
+  const root=document.documentElement;
+  root.dataset.turn=turn;
+  const sideways=turn===90||turn===270;
+  const w=sideways?document.body.clientHeight:root.clientWidth;
+  const h=sideways?root.clientWidth:document.body.clientHeight;
+  root.toggleAttribute('data-short',h<=600);
+  root.toggleAttribute('data-wide',h<=430&&w>=480);
+  root.toggleAttribute('data-landscape',w>h);
+  if(picker.open)positionPicker();
+}
 function positionPicker(){
-  const anchor=el('pick').getBoundingClientRect();
-  picker.style.setProperty('--anchor', (anchor.left+anchor.width/2)+'px');
-  picker.style.setProperty('--menu-top', (anchor.bottom+4)+'px');
+  const button=el('pick'),header=button.offsetParent;
+  const width=turn%180?document.body.clientHeight:document.documentElement.clientWidth;
+  const x=(width-main.clientWidth)/2+header.offsetLeft+button.offsetLeft+button.offsetWidth/2;
+  picker.style.setProperty('--anchor',x+'px');
+  picker.style.setProperty('--menu-top',(header.offsetTop+button.offsetTop+button.offsetHeight+4)+'px');
 }
 el('pick').onclick=()=>{
   resetInput();
@@ -118,7 +142,9 @@ el('pick').onclick=()=>{
   picker.querySelector('[aria-pressed=true]').focus();
 };
 picker.onclose=()=>el('pick').setAttribute('aria-expanded','false');
-window.addEventListener('resize',()=>{if(picker.open)positionPicker()});
+screen.orientation?.addEventListener?.('change',orient);
+window.addEventListener('orientationchange',orient);
+window.addEventListener('resize',orient);
 el('help').onclick=()=>{
   resetInput();
   el('motionGuide').hidden=motion.hidden;
@@ -140,9 +166,9 @@ cup.onpointerdown=e=>{
 };
 cup.onpointermove=e=>{
   if(!drag||drag.id!==e.pointerId)return;
-  const dx=e.clientX-drag.x, dy=drag.y-e.clientY;
+  const {x:dx,y:dy}=Liquid.toCup(e.clientX-drag.x,e.clientY-drag.y,turn);
   const k=Math.min(cup.clientWidth,cup.clientHeight);
-  const v=Math.abs(dx)>Math.abs(dy)?dx:dy;
+  const v=Math.abs(dx)>Math.abs(dy)?dx:-dy;
   const next=Liquid.clamp(v/k*4.6,-2.38,2.38);
   force=Math.max(force,Math.min(1,Math.abs(next-drag.value)*3));
   drag.value=next;
@@ -150,7 +176,9 @@ cup.onpointermove=e=>{
 cup.onlostpointercapture=e=>{
   if(drag?.id!==e.pointerId)return;
   if(Math.abs(drag.value)<.08 && performance.now()-drag.start<320){
-    force=1;s.speed+=e.clientX<cup.getBoundingClientRect().left+cup.clientWidth*.5?-2.85:2.85;
+    const r=cup.getBoundingClientRect();
+    const point=Liquid.toCup(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,turn);
+    force=1;s.speed+=point.x<0?-2.85:2.85;
   }
   drag=null;
 };
@@ -165,8 +193,7 @@ document.addEventListener('visibilitychange',resetInput);
 
 function onOrientation(e){
   if(!enabled||paused()||!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return;
-  const rotation=screen.orientation?.angle??window.orientation??0;
-  const g=Liquid.gravity(e.beta,e.gamma,rotation);
+  const g=Liquid.gravity(e.beta,e.gamma,portrait??0);
   const now=performance.now();
   if(!available){
     available=true;clearTimeout(sensorTimer);
@@ -226,9 +253,10 @@ function draw(now){
   requestAnimationFrame(draw);
 }
 translate(); main.dataset.drink=kind;
+orient();
 view.resize(kind);
 new ResizeObserver(()=>{view.resize(kind);view.render(s,0)}).observe(cup);
-if(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0 && !matchMedia('(hover:hover)').matches){
+if(touch){
   motion.hidden=false;
   if(isSecureContext && window.DeviceOrientationEvent && !window.DeviceOrientationEvent.requestPermission)startMotion(true);
   else if(!isSecureContext||!window.DeviceOrientationEvent){motion.hidden=true;notice('fallback')}

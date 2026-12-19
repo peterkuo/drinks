@@ -75,3 +75,34 @@ test('long background gaps cannot drain a full drink on resume',()=>{
   Liquid.step(s,120,1.9,2);
   assert(s.amount>.74);
 });
+
+test('screen rotation keeps the same portrait gravity and pouring direction',()=>{
+  for(const portrait of [0,90,270]){
+    const input={},s=Liquid.create();
+    const upright=portrait===0?[90,0]:[0,portrait===90?-90:90];
+    const right=portrait===0?[0,90]:[portrait===90?90:-90,0];
+    let frame=Liquid.orientation(portrait,'portrait-primary');
+    assert.deepEqual(frame,{portrait,turn:0});
+    assert.equal(Liquid.tilt(input,Liquid.gravity(...upright,frame.portrait)),0);
+    assert.ok(input.armed);
+    for(const [turn,type] of [[90,'landscape-primary'],[180,'portrait-secondary'],[270,'landscape-secondary'],[0,'portrait-primary']]){
+      frame=Liquid.orientation((portrait+turn)%360,type,frame.portrait);
+      assert.deepEqual(frame,{portrait,turn});
+      const tilt=Liquid.tilt(input,Liquid.gravity(...right,frame.portrait));
+      assert.ok(tilt>1.5);
+      const before=s.amount;
+      run(s,tilt,.2);
+      assert.ok(s.amount<before);
+    }
+    run(s,Liquid.tilt(input,Liquid.gravity(...upright,portrait)),1);
+    assert.equal(s.flow,0);
+  }
+  assert.deepEqual(Liquid.orientation(0,'landscape-primary'),{portrait:90,turn:270});
+  assert.deepEqual(Liquid.orientation(-90),{portrait:0,turn:270});
+});
+
+test('dragging toward the right wall works at every screen angle',()=>{
+  for(const [turn,x,y] of [[0,3,2],[90,2,-3],[180,-3,-2],[270,-2,3]]){
+    assert.deepEqual(Liquid.toCup(x,y,turn),{x:3,y:2});
+  }
+});
