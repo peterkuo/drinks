@@ -4,13 +4,17 @@
 
 A virtual glass for iPhone, iPad, Android phones and tablets, and desktop browsers. Pick ice water, beer, cola, a hot Americano or bubble milk tea. Hold the device upright, shake gently or tilt to take a sip. Tap the down arrow at the top to choose a drink. Use ↻ beside it to top up. A full glass ripples when tapped.
 
+## Page views
+
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/webDrinks/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+
 ## Controls and limitations
 
 - Hold the device upright and tap **Enable motion**. Grant access if prompted. Wait for **Motion on** before tilting. A green motion icon means the glass has received a usable upright reading. Tap the icon to stop sensing and use touch. If the signal drops out, hold the device upright and retry.
 - For a smooth performance on iPhone or iPad, hold the device upright and switch on rotation lock in Control Center before you begin. The app requests portrait lock where supported. Screen compensation alone cannot prevent the system rotation animation. Tilt sideways or bring the top toward your mouth. Setting the device down flat after lifting it can empty the drink.
 - Motion depends on browser permissions, available sensors and a secure context. A local network HTTP link supports touch even when sensors are unavailable. Drag across the glass or hold an arrow key to pour, then release. Tap to stir.
 - Sound is synthesized after interaction. Check the speaker button, system mute and volume. Backgrounding or locking the device can suspend the simulation and sound.
-- The language, last drink and sound preference are stored locally when available. A new visit starts with a full glass. No account, microphone, tracking or external assets. Sensor data stays on the device. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs IP addresses for security.
+- The language, last drink and sound preference are stored locally when available. A new visit starts with a full glass. No account, microphone or external assets. Sensor data stays on the device. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs IP addresses for security.
 - Open **?** to select one of 18 languages. Automatic uses your primary browser language or English if unsupported. A URL like `?lang=zh-TW` overrides your preference for that visit.
 
 [English](https://peterkuo.github.io/webDrinks/?lang=en) · [繁體中文](https://peterkuo.github.io/webDrinks/?lang=zh-TW) · [简体中文](https://peterkuo.github.io/webDrinks/?lang=zh-CN) · [日本語](https://peterkuo.github.io/webDrinks/?lang=ja) · [한국어](https://peterkuo.github.io/webDrinks/?lang=ko) · [Español](https://peterkuo.github.io/webDrinks/?lang=es) · [Português](https://peterkuo.github.io/webDrinks/?lang=pt) · [Français](https://peterkuo.github.io/webDrinks/?lang=fr) · [Deutsch](https://peterkuo.github.io/webDrinks/?lang=de) · [Italiano](https://peterkuo.github.io/webDrinks/?lang=it) · [Русский](https://peterkuo.github.io/webDrinks/?lang=ru) · [Türkçe](https://peterkuo.github.io/webDrinks/?lang=tr) · [العربية](https://peterkuo.github.io/webDrinks/?lang=ar) · [हिन्दी](https://peterkuo.github.io/webDrinks/?lang=hi) · [বাংলা](https://peterkuo.github.io/webDrinks/?lang=bn) · [Bahasa Indonesia](https://peterkuo.github.io/webDrinks/?lang=id) · [Tiếng Việt](https://peterkuo.github.io/webDrinks/?lang=vi) · [ไทย](https://peterkuo.github.io/webDrinks/?lang=th)
