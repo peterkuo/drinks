@@ -19,7 +19,7 @@ A virtual glass for iPhone, iPad, Android phones and tablets, and desktop browse
 
 In Safari on iPhone or iPad, choose **Share → Add to Home Screen → Add**. On an Android phone or tablet, open Chrome’s **⋮** menu and choose **Install** or **Add to Home screen**. Launch once online from a secure site to finish caching.
 
-Once cached, the website and Home Screen app keep their installed version. Choose **? → Check for updates and install** to get a newer version on the next launch. An incomplete download leaves the installed version in place. Clearing browser data or losing the cache may load a newer release.
+Browser tabs check for a newer release each time you open or reload the page. Installed apps keep a separate cached version. Use **? → Check for updates and install** inside the installed app to upgrade it. An incomplete download leaves the installed version in place. Clearing browser data or losing the cache may load a newer release.
 
 To keep this version, press **Ctrl+S** or **⌘S**, or choose **? → Download offline HTML**. Open the downloaded `webDrinks.html` by itself in a browser that supports JavaScript. Motion and audio availability depend on the browser. The file never checks for updates, even online. Keep it and download a new copy for later versions.
 
