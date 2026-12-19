@@ -1,0 +1,77 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import Liquid from '../physics.js';
+
+function run(s,angle,seconds,h=1.86,rate=60,shake=0) {
+  for(let n=0;n<Math.round(seconds*rate);n++)Liquid.step(s,1/rate,h,angle,shake);
+}
+
+test('tilting conserves the cross-sectional area in portrait and landscape',()=>{
+  for(const h of [.36,1,1.9]) for(const angle of [-2.3,-1.57,-.63,0,1,2.63]){
+    for(const amount of [.03,.25,.5,.795]){
+      const {x,y,d}=Liquid.plane(h,angle,amount);
+      let n=0;
+      for(let i=0;i<160;i++)for(let j=0;j<160;j++)
+        if(x*(i+.5)/160+y*h*(j+.5)/160>d)n++;
+      assert(Math.abs(n/25600-amount)<.004);
+    }
+  }
+});
+
+test('sway and shaking make waves without losing liquid under the rim',()=>{
+  const s=Liquid.create();
+  run(s,.17,1,1.86,60,.8);
+  assert.equal(s.amount,Liquid.full);
+  assert(s.wave>.04&&s.foam>.2);
+  run(s,0,4);
+  assert(s.wave<.001&&Math.abs(s.angle)<.001);
+  assert.equal(s.amount,Liquid.full);
+});
+
+test('left and right pours agree, stop when upright and never go negative',()=>{
+  const results=[];
+  for(const k of [-1,1]) {
+    const s=Liquid.create();
+    run(s,1.16*k,.55);run(s,0,2);
+    assert(s.amount>0&&s.amount<Liquid.full);
+    results.push(s.amount);
+    run(s,0,2);
+    assert.equal(s.amount,results.at(-1));
+    run(s,2.1*k,3);
+    assert.equal(s.amount,0);assert.equal(s.flow,0);
+    s.filling=true; run(s,0,3);
+    assert.equal(s.amount,Liquid.full);assert.equal(s.filling,false);
+  }
+  assert(Math.abs(results[0]-results[1])<1e-9);
+});
+
+test('a steady partial tilt settles without draining the rest',()=>{
+  for(const rate of [24,60,120]){
+    const s=Liquid.create();
+    run(s,.86,5,1.86,rate);
+    const expected=1-Math.tan(.86)/(2*1.86);
+    assert(Math.abs(s.amount-expected)<.025);
+  }
+});
+
+test('arming requires upright orientation and forward pitch supports sipping',()=>{
+  const input={};
+  assert.equal(Liquid.tilt(input,Liquid.gravity(0,0,0)),0);
+  assert.equal(Liquid.tilt(input,Liquid.gravity(90,0,0)),0);
+  assert(input.armed);
+  assert(Liquid.tilt(input,Liquid.gravity(15,0,0))>.9);
+  assert(Liquid.tilt(input,Liquid.gravity(65,-90,0))<0);
+  assert(Liquid.tilt(input,Liquid.gravity(65,90,0))>0);
+  for(const rotation of [90,-90,270]){
+    const state={};
+    const flat=Liquid.gravity(0,rotation===90?-90:90,rotation);
+    assert.equal(Liquid.tilt(state,flat),0);
+    assert(state.armed);
+  }
+});
+
+test('long background gaps cannot drain a full drink on resume',()=>{
+  const s=Liquid.create();
+  Liquid.step(s,120,1.9,2);
+  assert(s.amount>.74);
+});

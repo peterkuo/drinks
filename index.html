@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#eaf2f2">
+  <meta name="description" content="Shake, tilt and pour five drinks from a virtual glass on your phone or tablet. Play offline or drag to pour on a desktop.">
+  <title>webDrinks</title>
+  <!-- web:head -->
+  <link rel="canonical" href="https://peterkuo.github.io/webDrinks/">
+  <link rel="alternate" hreflang="x-default" href="https://peterkuo.github.io/webDrinks/">
+  <link rel="alternate" hreflang="en" href="https://peterkuo.github.io/webDrinks/?lang=en">
+  <link rel="alternate" hreflang="zh-TW" href="https://peterkuo.github.io/webDrinks/?lang=zh-TW">
+  <link rel="alternate" hreflang="zh-CN" href="https://peterkuo.github.io/webDrinks/?lang=zh-CN">
+  <link rel="alternate" hreflang="ja" href="https://peterkuo.github.io/webDrinks/?lang=ja">
+  <link rel="alternate" hreflang="ko" href="https://peterkuo.github.io/webDrinks/?lang=ko">
+  <link rel="alternate" hreflang="es" href="https://peterkuo.github.io/webDrinks/?lang=es">
+  <link rel="alternate" hreflang="pt" href="https://peterkuo.github.io/webDrinks/?lang=pt">
+  <link rel="alternate" hreflang="fr" href="https://peterkuo.github.io/webDrinks/?lang=fr">
+  <link rel="alternate" hreflang="de" href="https://peterkuo.github.io/webDrinks/?lang=de">
+  <link rel="alternate" hreflang="it" href="https://peterkuo.github.io/webDrinks/?lang=it">
+  <link rel="alternate" hreflang="ru" href="https://peterkuo.github.io/webDrinks/?lang=ru">
+  <link rel="alternate" hreflang="tr" href="https://peterkuo.github.io/webDrinks/?lang=tr">
+  <link rel="alternate" hreflang="ar" href="https://peterkuo.github.io/webDrinks/?lang=ar">
+  <link rel="alternate" hreflang="hi" href="https://peterkuo.github.io/webDrinks/?lang=hi">
+  <link rel="alternate" hreflang="bn" href="https://peterkuo.github.io/webDrinks/?lang=bn">
+  <link rel="alternate" hreflang="id" href="https://peterkuo.github.io/webDrinks/?lang=id">
+  <link rel="alternate" hreflang="vi" href="https://peterkuo.github.io/webDrinks/?lang=vi">
+  <link rel="alternate" hreflang="th" href="https://peterkuo.github.io/webDrinks/?lang=th">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./physics.js"></script>
+  <script defer src="./glass.js"></script>
+  <script defer src="./audio.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main dir="ltr" data-drink="water">
+    <canvas id="cup" tabindex="0" aria-label="Drag to pour"></canvas>
+    <header>
+      <small id="version"></small>
+      <button id="pick" aria-label="Drinks" aria-controls="picker" aria-expanded="false" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+      </button>
+      <button id="refill" aria-label="Refill">
+        <svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-.5 5.5M20 4.5V10h-5.5"/></svg>
+      </button>
+      <button id="motion" aria-label="Tilt" hidden aria-pressed="false">
+        <svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2" transform="rotate(24 12 12)"/><path class="on" d="M2 10q.2-4 4-7M22 14q-.2 4-4 7"/><path class="off" d="m3 3 18 18"/></svg>
+      </button>
+      <button id="sound" aria-label="Sound" aria-pressed="true">
+        <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="on" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="off" d="m16 10 5 5m0-5-5 5"/></svg>
+      </button>
+      <button id="help" aria-label="Help" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.55 2.55 0 1 1 4 2.2q-1.5.8-1.5 2.3m0 3h.01"/></svg>
+      </button>
+    </header>
+    <p id="notice" role="status" dir="auto"></p>
+  </main>
+  <dialog id="guideBox" aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <label><span data-text="language">Language</span> <select id="language"></select></label>
+    <p id="motionGuide" hidden data-text="motionGuide"></p>
+    <p data-text="instructions"></p>
+    <p data-text="controls"></p>
+    <p data-text="audioNote"></p>
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="webDrinks.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p><span data-text="updates"></span> <span data-text="fixedVersion"></span></p>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+    </footer>
+  </dialog>
+  <dialog id="picker" aria-labelledby="choices">
+    <form method="dialog">
+      <h2 id="choices" data-text="choose">Drinks</h2>
+      <button id="dismiss" aria-label="Close">×</button>
+    </form>
+    <div id="drinks"></div>
+  </dialog>
+</body>
+</html>

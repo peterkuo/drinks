@@ -1,0 +1,44 @@
+# webDrinks
+
+**[Open webDrinks](https://peterkuo.github.io/webDrinks/)** · [Browse all apps](https://peterkuo.github.io/webApps/)
+
+A virtual glass for iPhone, iPad, Android phones and tablets, and desktop browsers. Pick ice water, beer, cola, a hot Americano or bubble milk tea. Hold the device upright, shake gently or tilt to take a sip. Tap the down arrow at the top to choose a drink. Use ↻ beside it to top up. A full glass ripples when tapped.
+
+## Controls and limitations
+
+- On a touch device, tap the tilted phone icon if shown and allow motion access. Hold the device upright first. Side tilt follows gravity. Tilting the top toward your mouth also pours. If the screen rotates while drinking, you can use your device’s rotation lock. Setting the glass down flat after lifting it may pour out the drink.
+- Motion depends on browser permissions, available sensors and a secure context. A local network HTTP link supports touch even when sensors are unavailable. Drag across the glass or hold an arrow key to pour, then release. Tap to stir.
+- Sound is synthesized after interaction. Check the speaker button, system mute and volume. Backgrounding or locking the device can suspend the simulation and sound.
+- The language, last drink and sound preference are stored locally when available. A new visit starts with a full glass. No account, microphone, tracking or external assets. Sensor data stays on the device. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs IP addresses for security.
+- Open **?** to select one of 18 languages. Automatic uses your primary browser language or English if unsupported. A URL like `?lang=zh-TW` overrides your preference for that visit.
+
+[English](https://peterkuo.github.io/webDrinks/?lang=en) · [繁體中文](https://peterkuo.github.io/webDrinks/?lang=zh-TW) · [简体中文](https://peterkuo.github.io/webDrinks/?lang=zh-CN) · [日本語](https://peterkuo.github.io/webDrinks/?lang=ja) · [한국어](https://peterkuo.github.io/webDrinks/?lang=ko) · [Español](https://peterkuo.github.io/webDrinks/?lang=es) · [Português](https://peterkuo.github.io/webDrinks/?lang=pt) · [Français](https://peterkuo.github.io/webDrinks/?lang=fr) · [Deutsch](https://peterkuo.github.io/webDrinks/?lang=de) · [Italiano](https://peterkuo.github.io/webDrinks/?lang=it) · [Русский](https://peterkuo.github.io/webDrinks/?lang=ru) · [Türkçe](https://peterkuo.github.io/webDrinks/?lang=tr) · [العربية](https://peterkuo.github.io/webDrinks/?lang=ar) · [हिन्दी](https://peterkuo.github.io/webDrinks/?lang=hi) · [বাংলা](https://peterkuo.github.io/webDrinks/?lang=bn) · [Bahasa Indonesia](https://peterkuo.github.io/webDrinks/?lang=id) · [Tiếng Việt](https://peterkuo.github.io/webDrinks/?lang=vi) · [ไทย](https://peterkuo.github.io/webDrinks/?lang=th)
+
+## Install, save and update
+
+In Safari on iPhone or iPad, choose **Share → Add to Home Screen → Add**. On an Android phone or tablet, open Chrome’s **⋮** menu and choose **Install** or **Add to Home screen**. Launch once online from a secure site to finish caching.
+
+Once cached, the website and Home Screen app keep their installed version. Choose **? → Check for updates and install** to get a newer version on the next launch. An incomplete download leaves the installed version in place. Clearing browser data or losing the cache may load a newer release.
+
+To keep this version, press **Ctrl+S** or **⌘S**, or choose **? → Download offline HTML**. Open the downloaded `webDrinks.html` by itself in a browser that supports JavaScript. Motion and audio availability depend on the browser. The file never checks for updates, even online. Keep it and download a new copy for later versions.
+
+## Development
+
+Use Node.js 22.15+ or 24+. Run from the project root.
+
+```sh
+node tools/icons.mjs
+node tools/offline.mjs
+node --test tools/verify.mjs
+node tools/preview.mjs
+```
+
+Open [the preview](http://127.0.0.1:4173/). Pass a different port as the last argument to avoid reusing an installed copy. Regenerate the icons when the artwork changes. Rebuild `offline.html` whenever markup, styles, scripts, translations, version or license change. Keep the generated HTML and icons with the source.
+
+After release authorization, use Git and run `node tools/publish.mjs` on a clean main with the confirmed origin. Check the 18 names in `tools/directory-names.json` first. The publisher uses the sibling webapp-kit and webApps checkouts and authenticated GitHub CLI to check the deployment and update the shared directory. Retry the same command after fixing a failed sync. Check the live UI separately.
+
+## Author and license
+
+I write under the pen name TaiOne, which sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.
+
+[MIT License](LICENSE) · [Credits](docs/RIGHTS.md) · [Handoff](docs/HANDOFF.md)

@@ -1,0 +1,73 @@
+'use strict';
+
+// Coordinates are measured in glass widths, with y increasing down the screen.
+const Liquid = (() => {
+  const clamp = (v,lo,hi) => Math.min(hi, Math.max(lo,v));
+  const full = .795;
+  function create() {
+    return {amount:full, filling:false, angle:0, speed:0, wave:.012, phase:0,
+            flow:0, stir:0, foam:0, time:0};
+  }
+
+  // Area below a line through a rectangle = tail of a sum of two uniform
+  // distributions. Invert the triangle / trapezoid pieces without sampling.
+  function plane(h, angle, amount) {
+    const x = Math.sin(angle), y = Math.cos(angle);
+    const a = Math.abs(x), b = h*Math.abs(y);
+    const long = Math.max(a,b), short = Math.min(a,b);
+    const f = Math.min(amount,1-amount);
+    const depth = 2*f*long < short ? Math.sqrt(2*f*long*short) : f*long+short/2;
+    const d = (x+y*h)/2 + Math.sign(.5-amount)*((a+b)/2-depth);
+    return {x,y,d};
+  }
+
+  function step(s,dt,h,target,shake=0) {
+    // Integrate a damped angular spring in bounded substeps at all frame rates.
+    let remaining = Math.min(.08,dt);
+    while (remaining>0) {
+      const t = Math.min(1/120,remaining);
+      remaining -= t;
+      s.time += t;
+      s.speed += ((target-s.angle)*120 - 13*s.speed)*t;
+      s.angle = clamp(s.angle + s.speed*t,-2.82,2.82);
+      s.stir = Math.max(shake, s.stir*Math.exp(-3.2*t));
+      s.phase += t*(5.8+2*s.stir);
+      const disturbance = Math.abs(s.speed)*.035 + s.stir*.42 + (s.filling?.22:0);
+      s.wave = Math.min(.095, s.wave*Math.exp(-2.4*t) + t*disturbance);
+      s.foam = Math.min(1,s.foam*Math.exp(-.32*t)+t*s.stir*1.4);
+      s.flow = 0;
+      if (s.filling) {
+        s.amount = Math.min(full,s.amount+t*.52);
+        if (s.amount>=full) s.filling=false;
+      } else if (s.amount>0) {
+        const p = plane(h,s.angle,s.amount);
+        // Hydrostatic head above the lower lip. Waving alone never drains a cup.
+        const spill = Math.max(0,Math.max(0,p.x)-p.d);
+        s.flow = Math.min(.76,1.12*Math.sqrt(spill)*Math.min(1,spill*22));
+        s.amount = Math.max(0,s.amount-s.flow*t);
+        if (s.amount<.0001) s.amount=0;
+      }
+    }
+  }
+
+  function gravity(beta,gamma,rotation) {
+    const r = Math.PI/180, b=beta*r, g=gamma*r, a=rotation*r;
+    const x = Math.cos(b)*Math.sin(g), y=Math.sin(b);
+    return {x:x*Math.cos(a)+y*Math.sin(a), y:y*Math.cos(a)-x*Math.sin(a), z:Math.cos(b)*Math.cos(g)};
+  }
+
+  // A device resting flat at startup should not immediately empty. Arm a sip
+  // by holding it upright first. Forward pitch is mapped to a visible side pour.
+  function tilt(input,g) {
+    if (g.y>.69) input.armed=true;
+    if (!input.armed) return 0;
+    if (Math.abs(g.x)>.055) input.side = Math.sign(g.x);
+    const side = input.side || 1;
+    const roll = Math.atan2(Math.abs(g.x)<.025 ? 0 : Math.abs(g.x),Math.max(.05,g.y));
+    const sip = clamp((.65-g.y)*2.57,0,2.6);
+    if (g.y<0) return side*Math.max(sip,Math.PI/2);
+    return side*Math.max(roll, sip);
+  }
+  return {clamp, full, create, plane, step, gravity, tilt};
+})();
+if (typeof module !== 'undefined') module.exports = Liquid;
