@@ -1,6 +1,6 @@
 {
-  "name": "webDrinks",
-  "short_name": "webDrinks",
+  "name": "Drinking Glass",
+  "short_name": "Drinking Glass",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
@@ -19,5 +19,6 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ]
+  ],
+  "dir": "ltr"
 }

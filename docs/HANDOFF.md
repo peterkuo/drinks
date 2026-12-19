@@ -1,5 +1,13 @@
 # webDrinks 接手紀錄
 
+- 本次發布目標 v005，分支 main。已驗證 18 份安裝檔及 Edge 本機繁中預填「飲料杯」。Node 測試 35 項通過。 上線後核對公開目錄、正式快取與本機清單。
+
+## 主畫面預設名稱
+
+- 安裝名稱跟隨當前介面，包含網址指定、手動選擇與切回自動。 名稱沿用公開目錄，啟動位置不隨語言改變。
+- 修改 tools/directory-names.json 或圖示後執行 node tools/offline.mjs，同步更新 home-names.js、18 份安裝檔與單檔離線版。 sw.js 快取各語系安裝檔。
+- 本機共用清單已刷新。Edge 手機尺寸模擬驗證 Apple 名稱、瀏覽器解析的安裝檔、語言切換和斷網重開。另測 file:// 離線開啟。 iPhone、iPad 及 Android 的實機新增、圖示文字與啟動仍待驗證。既有圖示不保證自動改名。本次主畫面名稱更新列入 v005，沿用 https://peterkuo.github.io/webDrinks/ 的 main 根目錄部署。
+
 更新於 2026-12-19。v004 的感應修正已獲同意存檔並發布。首次推送 v001。v002 修正發布工具尋找相鄰 webapp-kit 的路徑，v003 加入畫面反向補償，並補齊公開清單名稱。公開儲存庫 [peterkuo/webDrinks](https://github.com/peterkuo/webDrinks)，Pages 來源為 main 根目錄，[正式入口](https://peterkuo.github.io/webDrinks/)。先讀 AGENTS.md、共用規範與 README.md。
 
 ## 已確認設計

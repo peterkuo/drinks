@@ -1,3 +1,4 @@
+import { homeFiles } from './home.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -203,4 +204,12 @@ test('Pages links and sitemap match the automatic entry and all languages',()=>{
   assert.deepEqual(links,expected);
   assert.deepEqual(urls,expected.map(([,url])=>url));
   for(const url of urls)assert.ok(read('README.md').includes(']('+url+')'));
+});
+
+test('all localized install files match the directory and are cached', () => {
+  const worker = read('sw.js');
+  for (const [file, contents] of Object.entries(homeFiles())) {
+    assert.equal(read(file), contents, file);
+    assert.ok(worker.includes("'./" + file + "'"), file);
+  }
 });
