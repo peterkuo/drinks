@@ -4,6 +4,13 @@ import { readFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
 import { offlineHTML } from './offline.mjs';
+import { directoryTool } from './publish.mjs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+test('publisher resolves the shared directory tool beside the app',()=>{
+  assert.equal(fileURLToPath(directoryTool),resolve('..','webapp-kit','tools','public-directory.mjs'));
+});
 
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');

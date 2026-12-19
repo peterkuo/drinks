@@ -15,11 +15,14 @@ function git(...args) {
   return execFileSync('git', args, { encoding: 'utf8', stdio: ['inherit', 'pipe', 'inherit'] }).trim();
 }
 
+// tools/ is one level below the app, and webapp-kit is its sibling.
+export const directoryTool = new URL('../../webapp-kit/tools/public-directory.mjs', import.meta.url);
+
 function syncDirectory() {
   const origin = git('remote','get-url','origin');
   if (!/^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)/i.test(origin)) return;
   if (/\/webApps(?:\.git)?$/i.test(origin)) return;
-  const script = fileURLToPath(new URL('../../../webapp-kit/tools/public-directory.mjs',import.meta.url));
+  const script = fileURLToPath(directoryTool);
   if (!existsSync(script)) throw Error('App pushed. Restore the sibling webapp-kit and retry to sync the public directory.');
   execFileSync(process.execPath,[script],{stdio:'inherit'});
 }

@@ -1,6 +1,6 @@
 # webDrinks 接手紀錄
 
-更新於 2026-12-19。使用者已確認存檔並發布。首次發布為 v001，公開儲存庫 [peterkuo/webDrinks](https://github.com/peterkuo/webDrinks)，Pages 來源為 main 根目錄，[正式入口](https://peterkuo.github.io/webDrinks/)。先讀 AGENTS.md、共用規範與 README.md。
+更新於 2026-12-19。使用者已確認存檔並發布。首次推送 v001。v002 修正發布工具尋找相鄰 webapp-kit 的路徑，飲料介面與互動不變。公開儲存庫 [peterkuo/webDrinks](https://github.com/peterkuo/webDrinks)，Pages 來源為 main 根目錄，[正式入口](https://peterkuo.github.io/webDrinks/)。先讀 AGENTS.md、共用規範與 README.md。
 
 ## 已確認設計
 
@@ -11,7 +11,7 @@
 - index.html、style.css 負責單一杯面、選單和說明。app.js 管理操作、權限及生命週期。locales.js 有 18 語系。只以 webDrinks 前綴在本機保存上次飲料、音效、手選語言。重開預設滿杯，開說明或選單會暫停。
 - physics.js 用重力方向、矩形截面面積反算、阻尼與溢流量模擬。前後傾換算為可見的側向傾倒，啟用後先拿直才開始感應。放平後可能倒空，裝置自動旋轉會改變座標。這是互動用近似模型，波峰不扣除液量。glass.js 用 Canvas 繪製玻璃、配料碰撞和流動，audio.js 用 Web Audio 即時合成。
 - 網頁、主畫面首次成功快取後沿用原版。site.js 僅按問號內更新按鈕才查版，成功後下次開啟套用，避免打斷飲用。sw.js 隔離專案快取。離線 HTML 由 tools/offline.mjs 產出，下載名稱 webDrinks.html，固定版本、內含 MIT。來源見 docs/RIGHTS.md。
-- 使用 webapp-kit 的 tools/common.mjs 產生快照與 .webapp-kit 基準。無新跨專案偏好，未變更共用規範。共用測試清單已登記。18 個公開目錄名稱均為 webDrinks，GitHub 公開 webApps 目錄由發布工具在 Pages 部署完成後同步。檢查目錄與 README 各僅一列，名稱與正式版號一致。
+- 使用 webapp-kit 的 tools/common.mjs 產生快照與 .webapp-kit 基準。無新跨專案偏好，未變更共用規範。共用範本的 tools/publish.mjs 仍需另行將目錄工具的相對路徑修正為 ../../webapp-kit/tools/public-directory.mjs，這次僅修正本專案。共用測試清單已登記。18 個公開目錄名稱均為 webDrinks，GitHub 公開 webApps 目錄由發布工具在 Pages 部署完成後同步。檢查目錄與 README 各僅一列，名稱與正式版號一致。
 
 ## 可重現指令
 
@@ -28,7 +28,7 @@ node tools/preview.mjs
 
 ## 實際驗收
 
-- 17 項 Node 測試通過，含截面守恆、阻尼、左右傾倒、放正、補滿、感應角度、背景時間、語系、下載、快取、更新及圖示。
+- 18 項 Node 測試通過，含截面守恆、阻尼、左右傾倒、放正、補滿、感應角度、背景時間、語系、下載、快取、更新及圖示。
 - 上方選飲料按鈕只留向下箭頭。控制圖示由 22px 縮為 20px，不透明度由 72% 降至 55%，保留原觸控區與無障礙名稱。單箭頭版以 Edge 模擬 11 組尺寸、18 種語系及安全區，確認按鈕無位移、寬高至少 44px、飲料無障礙名稱會更新，選單可完整顯示。檢視 320×568 與 568×320、390×844 截圖，重測觸控、下載、斷網重開與快取。
 - Windows Edge 無頭瀏覽器使用觸控與視窗模擬，320×568、390×844、768×1024、360×800、800×1280 及其橫向，另有 375×650。切換 18 語系和五種飲料無文字或控制項溢出。以 CSS 模擬八個手機平板直橫向安全區，頂部控制項至少保留 28px 額外間距。檢視五種飲料、倒出和倒空截圖。調整過杯口、杯底、啤酒泡沫和珍珠分布。
 - 用合成方向與加速度事件驗證直立後傾倒、扶正、搖晃。模擬拒絕權限後以觸控拖曳仍可倒出。測試滑鼠、方向鍵、音效偏好、語言重載、自動偵測與阿拉伯文網址。區網 HTTP 清單、QR 內容及本機開啟區網連結皆已核對，感應不可用時會顯示拖曳提示。
