@@ -72,6 +72,33 @@ const Liquid = (() => {
     return {x,y};
   }
 
+  // DeviceMotion reports acceleration along hardware axes. Infer the sign
+  // while upright because browsers differ in accelerometer polarity.
+  function sampleMotion(state,event,portrait,now) {
+    const valid=v=>v && [v.x,v.y,v.z].every(Number.isFinite);
+    const raw=event.accelerationIncludingGravity;
+    if(!valid(raw))return;
+    const a=valid(event.acceleration)?event.acceleration:null;
+    const X=raw.x-(a?.x??0),Y=raw.y-(a?.y??0),Z=raw.z-(a?.z??0);
+    const size=Math.hypot(X,Y,Z);
+    if(size<2||size>24)return;
+    const angle=portrait*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
+    const x=X*c-Y*s,y=Y*c+X*s;
+    if(!state.sign){
+      if(Math.abs(y)<.86*size||size<7||size>13)return {upright:false};
+      state.sign=Math.sign(y);
+    }
+    const scale=state.sign/size;
+    const next={x:-x*scale,y:y*scale,z:Z*scale};
+    const elapsed=now-state.last;
+    const k=state.g&&elapsed<400?1-Math.exp(-Math.max(1,elapsed)/65):1;
+    const g=state.g??next;
+    for(const axis of ['x','y','z'])g[axis]+=(next[axis]-g[axis])*k;
+    state.g=g;state.last=now;
+    const shake=a?clamp((Math.hypot(a.x,a.y,a.z)-1.1)/9,0,1):0;
+    return {g,shake};
+  }
+
   function gravity(beta,gamma,rotation) {
     const r = Math.PI/180, b=beta*r, g=gamma*r, a=rotation*r;
     const x = Math.cos(b)*Math.sin(g), y=Math.sin(b);
@@ -83,13 +110,15 @@ const Liquid = (() => {
   function tilt(input,g) {
     if (g.y>.69) input.armed=true;
     if (!input.armed) return 0;
-    if (Math.abs(g.x)>.055) input.side = Math.sign(g.x);
+    if (Math.abs(g.x)>Math.max(.055,.4*Math.abs(g.z))) input.side = Math.sign(g.x);
     const side = input.side || 1;
     const roll = Math.atan2(Math.abs(g.x)<.025 ? 0 : Math.abs(g.x),Math.max(.05,g.y));
-    const sip = clamp((.65-g.y)*2.57,0,2.6);
+    // Pitch toward the mouth should start pouring at a similar angle to side tilt.
+    const pitch = Math.atan2(Math.abs(g.z),Math.max(0,g.y));
+    const sip = clamp(Math.max(pitch-.06,(.65-g.y)*2.57),0,2.6);
     if (g.y<0) return side*Math.max(sip,Math.PI/2);
     return side*Math.max(roll, sip);
   }
-  return {clamp, full, create, plane, step, orientation, toCup, gravity, tilt};
+  return {clamp, full, create, plane, step, orientation, toCup, sampleMotion, gravity, tilt};
 })();
 if (typeof module !== 'undefined') module.exports = Liquid;

@@ -31,7 +31,14 @@ const messages = {
     "motionGuide": "Tap the tilted phone icon at the top to turn motion sensing on or off.",
     "instructions": "Hold upright, then tilt to sip. Shake gently to stir. Tap the down arrow at the top to switch drinks or ↻ to refill.",
     "controls": "Drag across the glass or hold an arrow key to pour. Release to stop. Tap to splash.",
-    "audioNote": "Sound starts after a tap. Check mute and volume if silent."
+    "audioNote": "Sound starts after a tap. Check mute and volume if silent.",
+    "enable": "Enable motion",
+    "waiting": "Waiting for motion…",
+    "active": "Motion on",
+    "disable": "Turn off motion",
+    "retry": "No signal · Retry",
+    "upright": "Hold your device upright.",
+    "lockTip": "Before pouring, hold the device upright and turn on rotation lock."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -63,7 +70,14 @@ const messages = {
     "motionGuide": "點上方傾斜的手機圖示，開啟或關閉動作感應。",
     "instructions": "先直立拿好，再慢慢傾斜喝一口。輕搖就能攪動飲料。點上方的向下箭頭換飲料，按 ↻ 補滿。",
     "controls": "拖曳杯身或按住方向鍵就能傾倒，放開就停。輕點杯身讓飲料晃一晃。",
-    "audioNote": "輕點後才會播放音效。如果沒有聲音，請檢查靜音與音量。"
+    "audioNote": "輕點後才會播放音效。如果沒有聲音，請檢查靜音與音量。",
+    "enable": "啟用感應",
+    "waiting": "等待感應中…",
+    "active": "感應已啟用",
+    "disable": "關閉感應",
+    "retry": "感應中斷，點此重試",
+    "upright": "請把裝置直立拿好",
+    "lockTip": "請先直立拿好，在控制中心鎖定直向。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -95,7 +109,14 @@ const messages = {
     "motionGuide": "点上方倾斜的手机图标，开启或关闭动作感应。",
     "instructions": "先竖直拿好，再慢慢倾斜喝一口。轻摇搅动饮料。点上方的向下箭头换饮料，按 ↻ 加满。",
     "controls": "拖动杯身或按住方向键倾倒，松开即停。轻点杯身让饮料晃动。",
-    "audioNote": "轻点后才会播放音效。若没有声音，请检查静音和音量。"
+    "audioNote": "轻点后才会播放音效。若没有声音，请检查静音和音量。",
+    "enable": "启用感应",
+    "waiting": "等待感应中…",
+    "active": "感应已开启",
+    "disable": "关闭感应",
+    "retry": "未收到感应，点此重试",
+    "upright": "请竖直拿好设备",
+    "lockTip": "请先竖直拿好，在控制中心锁定竖屏。"
   },
   "ja": {
     "name": "日本語",
@@ -127,7 +148,14 @@ const messages = {
     "motionGuide": "上部の傾いたスマートフォンのアイコンで、傾き検出をオン・オフできます。",
     "instructions": "端末を立ててから傾けて一口。軽く振ると混ざります。上部の下向き矢印で飲み物を切り替え、↻ で補充。",
     "controls": "グラスをドラッグするか矢印キーを押し続けて注ぎ、離すと止まります。タップで揺らせます。",
-    "audioNote": "タップすると音が出ます。聞こえない場合は消音と音量を確認してください。"
+    "audioNote": "タップすると音が出ます。聞こえない場合は消音と音量を確認してください。",
+    "enable": "モーションを有効にする",
+    "waiting": "センサーを待機中…",
+    "active": "モーション有効",
+    "disable": "モーションを無効にする",
+    "retry": "信号なし・再試行",
+    "upright": "端末を縦に持ってください",
+    "lockTip": "注ぐ前に端末を縦に持ち、画面の回転をロックしてください。"
   },
   "ko": {
     "name": "한국어",
@@ -159,7 +187,14 @@ const messages = {
     "motionGuide": "위쪽 기울어진 휴대폰 아이콘을 눌러 동작 감지를 켜거나 끄세요.",
     "instructions": "기기를 세운 뒤 기울여 한 모금 마셔 보세요. 가볍게 흔들어 섞으세요. 화면 위쪽의 아래쪽 화살표를 눌러 음료를 바꾸고 ↻ 로 다시 채우세요.",
     "controls": "잔을 드래그하거나 방향키를 길게 눌러 따르고 놓으면 멈춥니다. 잔을 탭하면 출렁입니다.",
-    "audioNote": "탭하면 소리가 납니다. 들리지 않으면 음소거와 음량을 확인하세요."
+    "audioNote": "탭하면 소리가 납니다. 들리지 않으면 음소거와 음량을 확인하세요.",
+    "enable": "동작 감지 켜기",
+    "waiting": "감지 대기 중…",
+    "active": "동작 감지 켜짐",
+    "disable": "동작 감지 끄기",
+    "retry": "신호 없음 · 다시 시도",
+    "upright": "기기를 똑바로 세우세요",
+    "lockTip": "따르기 전에 기기를 세로로 들고 화면 회전을 잠그세요."
   },
   "es": {
     "name": "Español",
@@ -191,7 +226,14 @@ const messages = {
     "motionGuide": "Toca el icono del móvil inclinado de arriba para activar o desactivar el sensor de movimiento.",
     "instructions": "Pon el dispositivo vertical y luego inclínalo para beber. Agítalo suavemente. Toca la flecha hacia abajo en la parte superior para cambiar de bebida o ↻ para rellenar.",
     "controls": "Arrastra el vaso o mantén pulsada una flecha para verter. Suelta para parar. Toca para agitar.",
-    "audioNote": "Toca para iniciar el sonido. Si no se oye, revisa el modo silencio y el volumen."
+    "audioNote": "Toca para iniciar el sonido. Si no se oye, revisa el modo silencio y el volumen.",
+    "enable": "Activar movimiento",
+    "waiting": "Esperando señal…",
+    "active": "Movimiento activo",
+    "disable": "Desactivar movimiento",
+    "retry": "Sin señal · Reintentar",
+    "upright": "Sujeta el dispositivo en vertical",
+    "lockTip": "Antes de verter, pon el dispositivo en vertical y bloquea la rotación."
   },
   "pt": {
     "name": "Português",
@@ -223,7 +265,14 @@ const messages = {
     "motionGuide": "Toque no ícone de celular inclinado no topo para ativar ou desativar o sensor de movimento.",
     "instructions": "Segure na vertical e incline para beber. Agite de leve. Toque na seta para baixo no topo para trocar de bebida ou em ↻ para encher.",
     "controls": "Arraste no copo ou segure uma tecla de seta para servir. Solte para parar. Toque para agitar.",
-    "audioNote": "O som começa ao tocar. Confira o modo silencioso e o volume se não ouvir."
+    "audioNote": "O som começa ao tocar. Confira o modo silencioso e o volume se não ouvir.",
+    "enable": "Ativar movimento",
+    "waiting": "Aguardando sinal…",
+    "active": "Movimento ativo",
+    "disable": "Desativar movimento",
+    "retry": "Sem sinal · Tentar de novo",
+    "upright": "Segure o aparelho na vertical",
+    "lockTip": "Antes de servir, segure o aparelho na vertical e bloqueie a rotação."
   },
   "fr": {
     "name": "Français",
@@ -255,7 +304,14 @@ const messages = {
     "motionGuide": "Touchez le téléphone incliné en haut pour activer ou désactiver la détection de mouvement.",
     "instructions": "Tenez l’appareil à la verticale puis inclinez-le pour boire. Secouez doucement. Touchez la flèche vers le bas en haut de l’écran pour changer de boisson ou ↻ pour remplir.",
     "controls": "Glissez sur le verre ou maintenez une flèche pour verser. Relâchez pour arrêter. Touchez pour agiter.",
-    "audioNote": "Le son démarre au toucher. Vérifiez le mode silencieux et le volume si nécessaire."
+    "audioNote": "Le son démarre au toucher. Vérifiez le mode silencieux et le volume si nécessaire.",
+    "enable": "Activer le mouvement",
+    "waiting": "En attente du capteur…",
+    "active": "Mouvement activé",
+    "disable": "Désactiver le mouvement",
+    "retry": "Aucun signal · Réessayer",
+    "upright": "Tenez l’appareil droit",
+    "lockTip": "Avant de verser, tenez l’appareil à la verticale et verrouillez la rotation."
   },
   "de": {
     "name": "Deutsch",
@@ -287,7 +343,14 @@ const messages = {
     "motionGuide": "Tippe oben auf das geneigte Handy, um die Bewegungserkennung ein- oder auszuschalten.",
     "instructions": "Erst aufrecht halten, dann zum Trinken neigen. Sanft schütteln. Zum Wechseln oben auf den Abwärtspfeil tippen, zum Auffüllen auf ↻.",
     "controls": "Zum Ausgießen über das Glas ziehen oder eine Pfeiltaste halten. Zum Stoppen loslassen. Zum Schwenken tippen.",
-    "audioNote": "Ton startet nach dem Tippen. Bei Stille Lautlosmodus und Lautstärke prüfen."
+    "audioNote": "Ton startet nach dem Tippen. Bei Stille Lautlosmodus und Lautstärke prüfen.",
+    "enable": "Bewegung aktivieren",
+    "waiting": "Warte auf Sensor…",
+    "active": "Bewegung aktiv",
+    "disable": "Bewegung deaktivieren",
+    "retry": "Kein Signal · Erneut versuchen",
+    "upright": "Gerät aufrecht halten",
+    "lockTip": "Vor dem Ausgießen das Gerät hochkant halten und die Bildschirmdrehung sperren."
   },
   "it": {
     "name": "Italiano",
@@ -319,7 +382,14 @@ const messages = {
     "motionGuide": "Tocca l’icona del telefono inclinato in alto per attivare o disattivare il sensore di movimento.",
     "instructions": "Tieni il dispositivo verticale, poi inclinalo per bere. Agita piano. Tocca la freccia verso il basso in alto per cambiare bevanda o ↻ per riempire.",
     "controls": "Trascina sul bicchiere o tieni premuta una freccia per versare. Rilascia per fermarti. Tocca per agitare.",
-    "audioNote": "L’audio parte al tocco. Se non senti nulla, controlla la modalità silenziosa e il volume."
+    "audioNote": "L’audio parte al tocco. Se non senti nulla, controlla la modalità silenziosa e il volume.",
+    "enable": "Attiva movimento",
+    "waiting": "In attesa del sensore…",
+    "active": "Movimento attivo",
+    "disable": "Disattiva movimento",
+    "retry": "Nessun segnale · Riprova",
+    "upright": "Tieni il dispositivo in verticale",
+    "lockTip": "Prima di versare, tieni il dispositivo in verticale e blocca la rotazione."
   },
   "ru": {
     "name": "Русский",
@@ -351,7 +421,14 @@ const messages = {
     "motionGuide": "Нажмите на значок наклонённого телефона вверху, чтобы включить или отключить датчик движения.",
     "instructions": "Держите устройство вертикально, затем наклоните, чтобы отпить. Слегка встряхните. Нажмите на стрелку вниз вверху экрана для смены напитка или ↻ для наполнения.",
     "controls": "Ведите пальцем по стакану или удерживайте стрелку, чтобы налить. Отпустите для остановки. Коснитесь, чтобы взболтать.",
-    "audioNote": "Звук включается после касания. Проверьте громкость и беззвучный режим."
+    "audioNote": "Звук включается после касания. Проверьте громкость и беззвучный режим.",
+    "enable": "Включить датчик движения",
+    "waiting": "Ждём сигнал…",
+    "active": "Датчик включён",
+    "disable": "Отключить датчик",
+    "retry": "Нет сигнала · Повторить",
+    "upright": "Держите устройство вертикально",
+    "lockTip": "Перед наливанием удерживайте устройство вертикально и заблокируйте поворот экрана."
   },
   "tr": {
     "name": "Türkçe",
@@ -383,7 +460,14 @@ const messages = {
     "motionGuide": "Hareket algılamayı açmak veya kapatmak için üstteki eğik telefon simgesine dokunun.",
     "instructions": "Cihazı dik tutup içmek için eğin. Hafifçe sallayın. İçecek değiştirmek için üstteki aşağı oka, doldurmak için ↻ simgesine dokunun.",
     "controls": "Dökmek için bardakta sürükleyin veya ok tuşunu basılı tutun. Durmak için bırakın. Çalkalamak için dokunun.",
-    "audioNote": "Ses dokununca başlar. Gerekirse sessiz modu ve ses düzeyini kontrol edin."
+    "audioNote": "Ses dokununca başlar. Gerekirse sessiz modu ve ses düzeyini kontrol edin.",
+    "enable": "Hareketi etkinleştir",
+    "waiting": "Sensör bekleniyor…",
+    "active": "Hareket etkin",
+    "disable": "Hareketi kapat",
+    "retry": "Sinyal yok · Tekrar dene",
+    "upright": "Cihazı dik tutun",
+    "lockTip": "Dökmeden önce cihazı dik tutun ve ekranı dikey konumda kilitleyin."
   },
   "ar": {
     "name": "العربية",
@@ -415,7 +499,14 @@ const messages = {
     "motionGuide": "اضغط على رمز الهاتف المائل في الأعلى لتشغيل استشعار الحركة أو إيقافه.",
     "instructions": "أمسك الجهاز عموديًا ثم أمله للشرب. رجّه برفق. اضغط على السهم المتجه للأسفل في أعلى الشاشة لتغيير المشروب أو ↻ لإعادة الملء.",
     "controls": "اسحب على الكوب أو اضغط باستمرار على سهم للسكب. اتركه للتوقف. انقر للتحريك.",
-    "audioNote": "يبدأ الصوت بعد النقر. تحقق من الوضع الصامت ومستوى الصوت إذا لم تسمعه."
+    "audioNote": "يبدأ الصوت بعد النقر. تحقق من الوضع الصامت ومستوى الصوت إذا لم تسمعه.",
+    "enable": "تفعيل استشعار الحركة",
+    "waiting": "بانتظار المستشعر…",
+    "active": "استشعار الحركة مفعّل",
+    "disable": "إيقاف استشعار الحركة",
+    "retry": "لا إشارة · أعد المحاولة",
+    "upright": "أمسك الجهاز بشكل عمودي",
+    "lockTip": "قبل السكب، أمسك الجهاز عموديًا وفعّل قفل تدوير الشاشة."
   },
   "hi": {
     "name": "हिन्दी",
@@ -447,7 +538,14 @@ const messages = {
     "motionGuide": "गति का पता लगाने की सुविधा चालू या बंद करने के लिए ऊपर झुके हुए फ़ोन के आइकन पर टैप करें।",
     "instructions": "डिवाइस सीधा रखें और पीने के लिए झुकाएँ। धीरे से हिलाएँ। पेय बदलने के लिए स्क्रीन के ऊपर नीचे की ओर इशारा करते तीर पर और भरने के लिए ↻ पर टैप करें।",
     "controls": "गिलास पर खींचें या तीर की कुंजी दबाकर रखें। रोकने के लिए छोड़ें। हिलाने के लिए टैप करें।",
-    "audioNote": "टैप करने पर आवाज़ शुरू होती है। आवाज़ न आए तो साइलेंट मोड और वॉल्यूम जाँचें।"
+    "audioNote": "टैप करने पर आवाज़ शुरू होती है। आवाज़ न आए तो साइलेंट मोड और वॉल्यूम जाँचें।",
+    "enable": "गति सेंसर चालू करें",
+    "waiting": "सेंसर की प्रतीक्षा…",
+    "active": "गति सेंसर चालू है",
+    "disable": "गति सेंसर बंद करें",
+    "retry": "सिग्नल नहीं · फिर कोशिश करें",
+    "upright": "डिवाइस को सीधा पकड़ें",
+    "lockTip": "उँडेलने से पहले डिवाइस को सीधा पकड़ें और स्क्रीन का घुमाव लॉक करें।"
   },
   "bn": {
     "name": "বাংলা",
@@ -479,7 +577,14 @@ const messages = {
     "motionGuide": "মোশন সেন্সর চালু বা বন্ধ করতে উপরের কাত করা ফোনের আইকনে চাপুন।",
     "instructions": "ডিভাইস সোজা ধরে তারপর কাত করে চুমুক দিন। আলতো ঝাঁকান। পানীয় বদলাতে স্ক্রিনের উপরের নিম্নমুখী তীরে বা ভরতে ↻ চাপুন।",
     "controls": "ঢালতে গ্লাসে টানুন বা তীর চিহ্নের বোতাম ধরে রাখুন। থামাতে ছেড়ে দিন। নাড়াতে ট্যাপ করুন।",
-    "audioNote": "ট্যাপ করলে শব্দ শুরু হয়। না শুনলে সাইলেন্ট মোড ও ভলিউম দেখুন।"
+    "audioNote": "ট্যাপ করলে শব্দ শুরু হয়। না শুনলে সাইলেন্ট মোড ও ভলিউম দেখুন।",
+    "enable": "গতি সেন্সর চালু করুন",
+    "waiting": "সেন্সরের অপেক্ষা…",
+    "active": "গতি সেন্সর চালু",
+    "disable": "গতি সেন্সর বন্ধ করুন",
+    "retry": "সংকেত নেই · আবার চেষ্টা করুন",
+    "upright": "ডিভাইসটি সোজা করে ধরুন",
+    "lockTip": "ঢালার আগে ডিভাইসটি সোজা করে ধরে স্ক্রিন ঘোরানো বন্ধ করুন।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -511,7 +616,14 @@ const messages = {
     "motionGuide": "Ketuk ikon ponsel miring di atas untuk menyalakan atau mematikan sensor gerak.",
     "instructions": "Pegang perangkat tegak lalu miringkan untuk minum. Kocok perlahan. Ketuk panah bawah di bagian atas layar untuk mengganti minuman atau ↻ untuk mengisi.",
     "controls": "Seret pada gelas atau tahan tombol panah untuk menuang. Lepaskan untuk berhenti. Ketuk untuk mengaduk.",
-    "audioNote": "Suara dimulai setelah diketuk. Periksa mode senyap dan volume jika tidak terdengar."
+    "audioNote": "Suara dimulai setelah diketuk. Periksa mode senyap dan volume jika tidak terdengar.",
+    "enable": "Aktifkan gerakan",
+    "waiting": "Menunggu sensor…",
+    "active": "Gerakan aktif",
+    "disable": "Matikan gerakan",
+    "retry": "Tanpa sinyal · Coba lagi",
+    "upright": "Pegang perangkat dengan tegak",
+    "lockTip": "Sebelum menuang, pegang perangkat dengan tegak dan kunci rotasi layar."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -543,7 +655,14 @@ const messages = {
     "motionGuide": "Chạm vào biểu tượng điện thoại nghiêng ở trên để bật hoặc tắt cảm biến chuyển động.",
     "instructions": "Giữ máy thẳng đứng rồi nghiêng để uống. Lắc nhẹ để khuấy. Chạm vào mũi tên xuống ở đầu màn hình để đổi đồ uống hoặc ↻ để rót đầy.",
     "controls": "Kéo trên ly hoặc giữ phím mũi tên để rót. Thả ra để dừng. Chạm để lắc.",
-    "audioNote": "Âm thanh bắt đầu sau khi chạm. Kiểm tra chế độ im lặng và âm lượng nếu không nghe thấy."
+    "audioNote": "Âm thanh bắt đầu sau khi chạm. Kiểm tra chế độ im lặng và âm lượng nếu không nghe thấy.",
+    "enable": "Bật cảm biến chuyển động",
+    "waiting": "Đang chờ cảm biến…",
+    "active": "Đã bật cảm biến",
+    "disable": "Tắt cảm biến",
+    "retry": "Không có tín hiệu · Thử lại",
+    "upright": "Giữ thiết bị thẳng đứng",
+    "lockTip": "Trước khi rót, hãy giữ thiết bị thẳng đứng và khóa xoay màn hình."
   },
   "th": {
     "name": "ไทย",
@@ -575,7 +694,14 @@ const messages = {
     "motionGuide": "แตะไอคอนโทรศัพท์เอียงด้านบนเพื่อเปิดหรือปิดการตรวจจับการเคลื่อนไหว",
     "instructions": "ถือเครื่องตั้งตรงแล้วเอียงเพื่อดื่ม เขย่าเบา ๆ เพื่อคน แตะลูกศรลงด้านบนเพื่อเปลี่ยนเครื่องดื่มหรือ ↻ เพื่อเติม",
     "controls": "ลากบนแก้วหรือกดปุ่มลูกศรค้างไว้เพื่อเท ปล่อยเพื่อหยุด แตะเพื่อเขย่า",
-    "audioNote": "เสียงเริ่มเมื่อแตะ หากไม่ได้ยินให้ตรวจสอบโหมดปิดเสียงและระดับเสียง"
+    "audioNote": "เสียงเริ่มเมื่อแตะ หากไม่ได้ยินให้ตรวจสอบโหมดปิดเสียงและระดับเสียง",
+    "enable": "เปิดการตรวจจับการเคลื่อนไหว",
+    "waiting": "กำลังรอสัญญาณ…",
+    "active": "เปิดเซ็นเซอร์แล้ว",
+    "disable": "ปิดเซ็นเซอร์",
+    "retry": "ไม่มีสัญญาณ · ลองอีกครั้ง",
+    "upright": "ถืออุปกรณ์ให้ตั้งตรง",
+    "lockTip": "ก่อนเท ให้ถืออุปกรณ์ในแนวตั้งแล้วล็อกการหมุนหน้าจอ"
   }
 };
 

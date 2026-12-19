@@ -441,8 +441,13 @@ const Glass = (() => {
         drop(c,347+Math.sin(k*17)*2,h*(.17+.72*k),5.3*Math.sin(k*Math.PI));
       }
       if(s.flow>.004){
-        const side=p.x>0?1:-1,x=200+side*186;
-        stream(c,[x,9],[x+side*10,-40],6+22*s.flow,palette,t);
+        // Spread the stream along the wetted portion of the lower lip.
+        const side=p.x>0?1:-1;
+        const wet=(Math.max(0,400*p.x)-p.d)/Math.max(.01,Math.abs(p.x));
+        const width=Math.min(5+wet*.45,5+46*s.flow);
+        const x=200+side*(198-width);
+        stream(c,[x,12],[x+side*14,-42],width,palette,t);
+        oval(c,x,2,width*1.06,4+3*s.flow,light+'55','#ffffffab',1.1);
       }
       return impact;
     }

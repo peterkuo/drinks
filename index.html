@@ -63,6 +63,10 @@
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.55 2.55 0 1 1 4 2.2q-1.5.8-1.5 2.3m0 3h.01"/></svg>
       </button>
     </header>
+    <div id="motionSetup" aria-live="polite" dir="auto" hidden>
+      <button type="button" id="startMotion" aria-describedby="lockTip">Enable motion</button>
+      <span id="lockTip" data-text="lockTip"></span>
+    </div>
     <p id="notice" role="status" dir="auto"></p>
   </main>
   <dialog id="guideBox" aria-labelledby="guide">
@@ -72,6 +76,7 @@
     </form>
     <label><span data-text="language">Language</span> <select id="language"></select></label>
     <p id="motionGuide" hidden data-text="motionGuide"></p>
+    <p id="lockGuide" hidden data-text="lockTip"></p>
     <p data-text="instructions"></p>
     <p data-text="controls"></p>
     <p data-text="audioNote"></p>

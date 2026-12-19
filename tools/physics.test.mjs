@@ -106,3 +106,51 @@ test('dragging toward the right wall works at every screen angle',()=>{
     assert.deepEqual(Liquid.toCup(x,y,turn),{x:3,y:2});
   }
 });
+
+test('motion must include usable gravity and a first upright sample',()=>{
+  const sample={};
+  const read=(x,y,z)=>Liquid.sampleMotion(sample,{accelerationIncludingGravity:{x,y,z}},0,100);
+  assert.equal(read(null,null,null),undefined);
+  assert.equal(read(0,0,0),undefined);
+  assert.equal(read(0,NaN,1),undefined);
+  assert.equal(read(0,0,9.8).g,undefined);
+  assert.equal(read(9.8,0,0).g,undefined);
+  assert.equal(sample.sign,undefined);
+  assert.equal(read(0,-9.8,0).g.y,1);
+  assert.equal(sample.sign,-1);
+});
+
+test('a gradual sip empties through the lip and stops upright on either sensor polarity',()=>{
+  for(const sign of [1,-1])for(const portrait of [0,90,270])for(const axis of ['side','pitch']){
+    const s=Liquid.create(),input={},sample={};
+    let now=0;
+    const hold=(angle,frames)=>{
+      const r=angle*Math.PI/180,a=portrait*Math.PI/180;
+      const x=axis==='side'?-Math.sin(r):0,y=Math.cos(r),z=axis==='pitch'?Math.sin(r):0;
+      for(let i=0;i<frames;i++){
+        const raw={x:(x*Math.cos(a)+y*Math.sin(a))*sign*9.81,
+          y:(y*Math.cos(a)-x*Math.sin(a))*sign*9.81,z:z*sign*9.81};
+        const {g}=Liquid.sampleMotion(sample,{accelerationIncludingGravity:raw},portrait,now+=1000/60);
+        Liquid.step(s,1/60,2.15,Liquid.tilt(input,g));
+      }
+    };
+    hold(0,15);
+    for(let i=1;i<=65;i++)hold(i,1);
+    hold(65,12);
+    assert.ok(s.angle>0&&s.flow>0&&s.amount>0&&s.amount<Liquid.full);
+    hold(0,75);
+    const left=s.amount;
+    hold(0,45);
+    assert.equal(s.amount,left);
+    assert.equal(s.flow,0);
+    hold(-115,160);
+    assert.equal(s.amount,0);
+  }
+});
+
+test('linear acceleration stirs without becoming a false tilt',()=>{
+  const event={accelerationIncludingGravity:{x:8,y:9.81,z:0},acceleration:{x:8,y:0,z:0}};
+  const {g,shake}=Liquid.sampleMotion({},event,0,50);
+  assert.ok(shake>.5);
+  assert.equal(Liquid.tilt({},g),0);
+});

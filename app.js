@@ -21,7 +21,7 @@ const view=Glass.create(cup), s=Liquid.create();
 const audio=glassAudio(()=>notice('audioNote'));
 const settings={armed:false,side:1};
 let drag=null, key=0, target=0, force=0, enabled=false, tick=0;
-let lastSample=0, sensorTimer, available=false, lastTarget=0;
+let lastSample=0, sensorTimer, lastTarget=0;
 const paused=()=>document.hidden||picker.open||guide.open;
 el('version').textContent=RELEASE;
 audio.set(soundOn);
@@ -32,6 +32,7 @@ for(const [code,text] of Object.entries(messages))language.add(new Option(text.n
 function notice(field,duration=4200){
   clearTimeout(noticeTimer);
   el('notice').textContent=field?t[field]:'';
+  el('notice').classList.toggle('ready',field==='active');
   if(field)noticeTimer=setTimeout(()=>notice(),duration);
 }
 function label(){
@@ -52,7 +53,7 @@ function translate(){
   el('dismiss').setAttribute('aria-label',t.close);
   cup.setAttribute('aria-label',t.controls);
   for(const node of document.querySelectorAll('[data-text]')) node.textContent=t[node.dataset.text];
-  label();
+  label();showMotion(state);
 }
 language.onchange=()=>{
   choice=matchLanguage(language.value);
@@ -160,7 +161,8 @@ document.addEventListener('pointerdown',e=>{
   if(!paused()&& !el('sound').contains(e.target))audio.unlock();
 },{passive:true});
 cup.onpointerdown=e=>{
-  if(drag||e.button!==0)return;
+  if(drag||e.button!==0||enabled)return;
+  showMotion('off');
   cup.setPointerCapture(e.pointerId);
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:performance.now(),value:0};
 };
@@ -188,55 +190,117 @@ window.addEventListener('keydown',e=>{
   e.preventDefault(); if(!e.repeat){key=arrows[e.key];audio.unlock()}
 });
 window.addEventListener('keyup',e=>{if(e.key in arrows)key=0});
-window.addEventListener('blur',resetInput);
-document.addEventListener('visibilitychange',resetInput);
-
-function onOrientation(e){
-  if(!enabled||paused()||!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return;
-  const g=Liquid.gravity(e.beta,e.gamma,portrait??0);
+window.addEventListener('blur',()=>{drag=null;key=0;audio.hush()});
+const setup=el('motionSetup'), start=el('startMotion');
+const hasMotion=!!window.DeviceMotionEvent;
+const sensorAPI=window.DeviceMotionEvent||window.DeviceOrientationEvent;
+let state='off',sample={},lockFailed=typeof screen.orientation?.lock!=='function';
+let lockHeld=false,session=0;
+function showMotion(next){
+  state=next;
+  const ready=state==='active',waiting=state==='waiting'||state==='upright';
+  motion.setAttribute('aria-pressed',String(ready));
+  motion.disabled=state==='waiting';
+  const label=ready?'disable':state==='retry'?'retry':waiting?state:'enable';
+  motion.title=t[label];
+  motion.setAttribute('aria-label',t[label]);
+  start.textContent=t[label];
+  start.disabled=waiting;
+  setup.hidden=motion.hidden||ready||state==='off'||state==='blocked';
+  el('lockTip').hidden=!lockFailed||waiting;
+  el('lockGuide').hidden=motion.hidden;
+  el('motionGuide').hidden=motion.hidden;
+}
+function watchSignal(){
+  clearTimeout(sensorTimer);
+  if(!enabled||paused())return;
+  sensorTimer=setTimeout(()=>{
+    if(paused()||!enabled)return;
+    const age=performance.now()-lastSample;
+    if(age>=3400)stopMotion('retry');
+    else watchSignal();
+  },Math.max(100,3500-(performance.now()-lastSample)));
+}
+function resumeSensor(){
+  if(!enabled||paused())return;
+  sample={sign:sample.sign};lastSample=performance.now();
+  showMotion('upright');watchSignal();
+}
+function acceptGravity(g,shake=0){
   const now=performance.now();
-  if(!available){
-    available=true;clearTimeout(sensorTimer);
-    motion.setAttribute('aria-pressed','true');notice();
+  if(!settings.armed){
+    if(!g||g.y<.86){
+      lastSample=now;
+      if(state!=='upright')showMotion('upright');
+      return;
+    }
+    showMotion('active');
+    if(!el('notice').textContent)notice('active',850);
   }
   const next=Liquid.tilt(settings,g);
   if(now-lastSample<150)force=Math.max(force,Math.min(1,Math.abs(next-lastTarget)*2));
-  lastSample=now;lastTarget=next;target=next;
+  force=Math.max(force,shake);
+  lastSample=now;lastTarget=target=next;
 }
-function acceleration(e){
+function onMotion(e){
   if(!enabled||paused())return;
-  const a=e.acceleration;
-  if(a)force=Math.max(force,Liquid.clamp((Math.hypot(a.x||0,a.y||0,a.z||0)-1.1)/9,0,1));
+  const reading=Liquid.sampleMotion(sample,e,portrait??0,performance.now());
+  if(reading)acceptGravity(reading.g,reading.shake);
 }
-function stopMotion(){
-  enabled=available=false;clearTimeout(sensorTimer);
+function onOrientation(e){
+  if(!enabled||paused()||!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return;
+  acceptGravity(Liquid.gravity(e.beta,e.gamma,portrait??0));
+}
+function stopMotion(next='off'){
+  session++;
+  enabled=false;
+  clearTimeout(sensorTimer);
+  window.removeEventListener('devicemotion',onMotion);
   window.removeEventListener('deviceorientation',onOrientation);
-  window.removeEventListener('devicemotion',acceleration);
-  motion.setAttribute('aria-pressed','false');resetInput();
+  if(lockHeld){screen.orientation?.unlock?.();lockHeld=false}
+  resetInput();notice();showMotion(next);
 }
-motion.onclick=async()=>{
-  if(enabled){stopMotion();return}
-  motion.disabled=true;
+async function lockPortrait(id){
+  if(!screen.orientation?.lock)return;
   try{
-    const orientation=window.DeviceOrientationEvent,movement=window.DeviceMotionEvent;
-    if(!isSecureContext||!orientation)throw Error();
-    const [ok,motionOK]=await Promise.all([
-      orientation.requestPermission?.()??'granted',
-      movement?.requestPermission?.()?.catch(()=> 'denied')??'granted'
-    ]);
-    if(ok!=='granted')throw Error();
-    startMotion(motionOK==='granted');
-  }catch{stopMotion();notice('fallback')}
-  finally{motion.disabled=false}
-};
-function startMotion(shake){
-  enabled=true;
-  window.addEventListener('deviceorientation',onOrientation);
-  if(shake)window.addEventListener('devicemotion',acceleration);
-  sensorTimer=setTimeout(()=>{if(!available){stopMotion();notice('fallback')}},2800);
+    await screen.orientation.lock('portrait-primary');
+    if(id!==session){if(!enabled)screen.orientation.unlock?.();return}
+    lockHeld=true;lockFailed=false;
+  }catch{
+    if(id!==session)return;
+    lockFailed=true;
+    notice('lockTip',4200);
+  }
 }
+async function enableMotion(){
+  if(enabled){stopMotion();return}
+  if(motion.disabled||motion.hidden)return;
+  const id=++session;
+  resetInput();notice();showMotion('waiting');
+  try{
+    const ok=await (sensorAPI.requestPermission?.()??'granted');
+    if(id!==session)return;
+    if(ok!=='granted')throw Error();
+    enabled=true;sample={};lastSample=performance.now();
+    if(hasMotion)window.addEventListener('devicemotion',onMotion);
+    else window.addEventListener('deviceorientation',onOrientation);
+    showMotion('upright');watchSignal();
+    lockPortrait(id);
+  }catch{stopMotion('blocked');notice('fallback')}
+}
+motion.onclick=start.onclick=enableMotion;
+for(const box of [picker,guide])box.addEventListener('close',resumeSensor);
+document.addEventListener('visibilitychange',()=>{
+  resetInput();
+  if(document.hidden)clearTimeout(sensorTimer);
+  else resumeSensor();
+});
 function draw(now){
   if(!paused()){
+    // A frozen sensor must not drain the rest of a glass.
+    if(enabled&&settings.armed&&now-lastSample>450){
+      resetInput();showMotion('upright');
+    }
     // Let quiet glasses rest at 24 fps. Interactions resume at display speed.
     const quiet=!drag&&!key&&!s.filling&&!s.flow&&force<.01&&s.stir<.01&&
       Math.abs(s.angle-target)<.002&&Math.abs(s.speed)<.005&&s.wave<.004;
@@ -257,8 +321,8 @@ orient();
 view.resize(kind);
 new ResizeObserver(()=>{view.resize(kind);view.render(s,0)}).observe(cup);
 if(touch){
-  motion.hidden=false;
-  if(isSecureContext && window.DeviceOrientationEvent && !window.DeviceOrientationEvent.requestPermission)startMotion(true);
-  else if(!isSecureContext||!window.DeviceOrientationEvent){motion.hidden=true;notice('fallback')}
+  motion.hidden=!isSecureContext||!sensorAPI;
+  if(motion.hidden)notice('fallback');
+  else showMotion('enable');
 }
 requestAnimationFrame(draw);

@@ -79,8 +79,23 @@ header button:active, header button:focus-visible { color:#1c3436; background:#f
   #version { font-size:11px; margin-inline-start:0 }
   #pick { width:44px }
 }
+#motionSetup {
+  position:absolute; top:52%; left:50%; transform:translate(-50%,-50%);
+  width:min(82%,310px); text-align:center; pointer-events:none;
+}
+#startMotion {
+  pointer-events:auto; padding:11px 22px; border-radius:28px; max-width:100%;
+  font-weight:600; background:#fbffffed; box-shadow:0 4px 18px #13303424;
+}
+#startMotion:disabled { opacity:1; cursor:default }
+#lockTip { display:block; margin:9px auto 0; width:fit-content; font-size:14px; line-height:1.5;
+  border-radius:15px; background:#fbffffe6; padding:6px 12px }
+#motion[aria-pressed=true] { color:#156349c7 }
+#motionSetup:not([hidden]) + #notice { top:78% }
 #notice { position:absolute; top:42%; left:50%; transform:translate(-50%,-50%); text-align:center; margin:0; width:max-content; max-width:75%; border-radius:20px; padding:10px 18px; background:#fffffff0; pointer-events:none; font-size:14px; box-shadow:0 6px 24px #122f3815 }
 #notice:empty { display:none }
+#notice.ready { animation:fade-ready .85s ease-in forwards }
+@keyframes fade-ready { 65% { opacity:1 } to { opacity:0 } }
 dialog { color:inherit; background:#fbfcfa; max-width:none; width:min(var(--w) * .92 - var(--left) - var(--right),420px); padding:0 24px 22px; border:none; border-radius:26px; max-height:calc(var(--h) * .92 - var(--top) - var(--bottom)); box-shadow:0 16px 70px #09253735; overscroll-behavior:contain }
 #guideBox { transform:translate(-50%,-50%) rotate(var(--angle)) translate(calc((var(--left) - var(--right)) / 2),calc((var(--top) - var(--bottom)) / 2)) }
 dialog::backdrop { background:#0c222846; backdrop-filter:blur(6px) }

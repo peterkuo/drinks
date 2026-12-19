@@ -90,8 +90,23 @@ header button:active, header button:focus-visible { color:#1c3436; background:#f
   #version { font-size:11px; margin-inline-start:0 }
   #pick { width:44px }
 }
+#motionSetup {
+  position:absolute; top:52%; left:50%; transform:translate(-50%,-50%);
+  width:min(82%,310px); text-align:center; pointer-events:none;
+}
+#startMotion {
+  pointer-events:auto; padding:11px 22px; border-radius:28px; max-width:100%;
+  font-weight:600; background:#fbffffed; box-shadow:0 4px 18px #13303424;
+}
+#startMotion:disabled { opacity:1; cursor:default }
+#lockTip { display:block; margin:9px auto 0; width:fit-content; font-size:14px; line-height:1.5;
+  border-radius:15px; background:#fbffffe6; padding:6px 12px }
+#motion[aria-pressed=true] { color:#156349c7 }
+#motionSetup:not([hidden]) + #notice { top:78% }
 #notice { position:absolute; top:42%; left:50%; transform:translate(-50%,-50%); text-align:center; margin:0; width:max-content; max-width:75%; border-radius:20px; padding:10px 18px; background:#fffffff0; pointer-events:none; font-size:14px; box-shadow:0 6px 24px #122f3815 }
 #notice:empty { display:none }
+#notice.ready { animation:fade-ready .85s ease-in forwards }
+@keyframes fade-ready { 65% { opacity:1 } to { opacity:0 } }
 dialog { color:inherit; background:#fbfcfa; max-width:none; width:min(var(--w) * .92 - var(--left) - var(--right),420px); padding:0 24px 22px; border:none; border-radius:26px; max-height:calc(var(--h) * .92 - var(--top) - var(--bottom)); box-shadow:0 16px 70px #09253735; overscroll-behavior:contain }
 #guideBox { transform:translate(-50%,-50%) rotate(var(--angle)) translate(calc((var(--left) - var(--right)) / 2),calc((var(--top) - var(--bottom)) / 2)) }
 dialog::backdrop { background:#0c222846; backdrop-filter:blur(6px) }
@@ -166,6 +181,10 @@ pre { white-space:pre-wrap;overflow-wrap:anywhere }
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.55 2.55 0 1 1 4 2.2q-1.5.8-1.5 2.3m0 3h.01"/></svg>
       </button>
     </header>
+    <div id="motionSetup" aria-live="polite" dir="auto" hidden>
+      <button type="button" id="startMotion" aria-describedby="lockTip">Enable motion</button>
+      <span id="lockTip" data-text="lockTip"></span>
+    </div>
     <p id="notice" role="status" dir="auto"></p>
   </main>
   <dialog id="guideBox" aria-labelledby="guide">
@@ -175,6 +194,7 @@ pre { white-space:pre-wrap;overflow-wrap:anywhere }
     </form>
     <label><span data-text="language">Language</span> <select id="language"></select></label>
     <p id="motionGuide" hidden data-text="motionGuide"></p>
+    <p id="lockGuide" hidden data-text="lockTip"></p>
     <p data-text="instructions"></p>
     <p data-text="controls"></p>
     <p data-text="audioNote"></p>
@@ -248,7 +268,14 @@ const messages = {
     "motionGuide": "Tap the tilted phone icon at the top to turn motion sensing on or off.",
     "instructions": "Hold upright, then tilt to sip. Shake gently to stir. Tap the down arrow at the top to switch drinks or ↻ to refill.",
     "controls": "Drag across the glass or hold an arrow key to pour. Release to stop. Tap to splash.",
-    "audioNote": "Sound starts after a tap. Check mute and volume if silent."
+    "audioNote": "Sound starts after a tap. Check mute and volume if silent.",
+    "enable": "Enable motion",
+    "waiting": "Waiting for motion…",
+    "active": "Motion on",
+    "disable": "Turn off motion",
+    "retry": "No signal · Retry",
+    "upright": "Hold your device upright.",
+    "lockTip": "Before pouring, hold the device upright and turn on rotation lock."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -280,7 +307,14 @@ const messages = {
     "motionGuide": "點上方傾斜的手機圖示，開啟或關閉動作感應。",
     "instructions": "先直立拿好，再慢慢傾斜喝一口。輕搖就能攪動飲料。點上方的向下箭頭換飲料，按 ↻ 補滿。",
     "controls": "拖曳杯身或按住方向鍵就能傾倒，放開就停。輕點杯身讓飲料晃一晃。",
-    "audioNote": "輕點後才會播放音效。如果沒有聲音，請檢查靜音與音量。"
+    "audioNote": "輕點後才會播放音效。如果沒有聲音，請檢查靜音與音量。",
+    "enable": "啟用感應",
+    "waiting": "等待感應中…",
+    "active": "感應已啟用",
+    "disable": "關閉感應",
+    "retry": "感應中斷，點此重試",
+    "upright": "請把裝置直立拿好",
+    "lockTip": "請先直立拿好，在控制中心鎖定直向。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -312,7 +346,14 @@ const messages = {
     "motionGuide": "点上方倾斜的手机图标，开启或关闭动作感应。",
     "instructions": "先竖直拿好，再慢慢倾斜喝一口。轻摇搅动饮料。点上方的向下箭头换饮料，按 ↻ 加满。",
     "controls": "拖动杯身或按住方向键倾倒，松开即停。轻点杯身让饮料晃动。",
-    "audioNote": "轻点后才会播放音效。若没有声音，请检查静音和音量。"
+    "audioNote": "轻点后才会播放音效。若没有声音，请检查静音和音量。",
+    "enable": "启用感应",
+    "waiting": "等待感应中…",
+    "active": "感应已开启",
+    "disable": "关闭感应",
+    "retry": "未收到感应，点此重试",
+    "upright": "请竖直拿好设备",
+    "lockTip": "请先竖直拿好，在控制中心锁定竖屏。"
   },
   "ja": {
     "name": "日本語",
@@ -344,7 +385,14 @@ const messages = {
     "motionGuide": "上部の傾いたスマートフォンのアイコンで、傾き検出をオン・オフできます。",
     "instructions": "端末を立ててから傾けて一口。軽く振ると混ざります。上部の下向き矢印で飲み物を切り替え、↻ で補充。",
     "controls": "グラスをドラッグするか矢印キーを押し続けて注ぎ、離すと止まります。タップで揺らせます。",
-    "audioNote": "タップすると音が出ます。聞こえない場合は消音と音量を確認してください。"
+    "audioNote": "タップすると音が出ます。聞こえない場合は消音と音量を確認してください。",
+    "enable": "モーションを有効にする",
+    "waiting": "センサーを待機中…",
+    "active": "モーション有効",
+    "disable": "モーションを無効にする",
+    "retry": "信号なし・再試行",
+    "upright": "端末を縦に持ってください",
+    "lockTip": "注ぐ前に端末を縦に持ち、画面の回転をロックしてください。"
   },
   "ko": {
     "name": "한국어",
@@ -376,7 +424,14 @@ const messages = {
     "motionGuide": "위쪽 기울어진 휴대폰 아이콘을 눌러 동작 감지를 켜거나 끄세요.",
     "instructions": "기기를 세운 뒤 기울여 한 모금 마셔 보세요. 가볍게 흔들어 섞으세요. 화면 위쪽의 아래쪽 화살표를 눌러 음료를 바꾸고 ↻ 로 다시 채우세요.",
     "controls": "잔을 드래그하거나 방향키를 길게 눌러 따르고 놓으면 멈춥니다. 잔을 탭하면 출렁입니다.",
-    "audioNote": "탭하면 소리가 납니다. 들리지 않으면 음소거와 음량을 확인하세요."
+    "audioNote": "탭하면 소리가 납니다. 들리지 않으면 음소거와 음량을 확인하세요.",
+    "enable": "동작 감지 켜기",
+    "waiting": "감지 대기 중…",
+    "active": "동작 감지 켜짐",
+    "disable": "동작 감지 끄기",
+    "retry": "신호 없음 · 다시 시도",
+    "upright": "기기를 똑바로 세우세요",
+    "lockTip": "따르기 전에 기기를 세로로 들고 화면 회전을 잠그세요."
   },
   "es": {
     "name": "Español",
@@ -408,7 +463,14 @@ const messages = {
     "motionGuide": "Toca el icono del móvil inclinado de arriba para activar o desactivar el sensor de movimiento.",
     "instructions": "Pon el dispositivo vertical y luego inclínalo para beber. Agítalo suavemente. Toca la flecha hacia abajo en la parte superior para cambiar de bebida o ↻ para rellenar.",
     "controls": "Arrastra el vaso o mantén pulsada una flecha para verter. Suelta para parar. Toca para agitar.",
-    "audioNote": "Toca para iniciar el sonido. Si no se oye, revisa el modo silencio y el volumen."
+    "audioNote": "Toca para iniciar el sonido. Si no se oye, revisa el modo silencio y el volumen.",
+    "enable": "Activar movimiento",
+    "waiting": "Esperando señal…",
+    "active": "Movimiento activo",
+    "disable": "Desactivar movimiento",
+    "retry": "Sin señal · Reintentar",
+    "upright": "Sujeta el dispositivo en vertical",
+    "lockTip": "Antes de verter, pon el dispositivo en vertical y bloquea la rotación."
   },
   "pt": {
     "name": "Português",
@@ -440,7 +502,14 @@ const messages = {
     "motionGuide": "Toque no ícone de celular inclinado no topo para ativar ou desativar o sensor de movimento.",
     "instructions": "Segure na vertical e incline para beber. Agite de leve. Toque na seta para baixo no topo para trocar de bebida ou em ↻ para encher.",
     "controls": "Arraste no copo ou segure uma tecla de seta para servir. Solte para parar. Toque para agitar.",
-    "audioNote": "O som começa ao tocar. Confira o modo silencioso e o volume se não ouvir."
+    "audioNote": "O som começa ao tocar. Confira o modo silencioso e o volume se não ouvir.",
+    "enable": "Ativar movimento",
+    "waiting": "Aguardando sinal…",
+    "active": "Movimento ativo",
+    "disable": "Desativar movimento",
+    "retry": "Sem sinal · Tentar de novo",
+    "upright": "Segure o aparelho na vertical",
+    "lockTip": "Antes de servir, segure o aparelho na vertical e bloqueie a rotação."
   },
   "fr": {
     "name": "Français",
@@ -472,7 +541,14 @@ const messages = {
     "motionGuide": "Touchez le téléphone incliné en haut pour activer ou désactiver la détection de mouvement.",
     "instructions": "Tenez l’appareil à la verticale puis inclinez-le pour boire. Secouez doucement. Touchez la flèche vers le bas en haut de l’écran pour changer de boisson ou ↻ pour remplir.",
     "controls": "Glissez sur le verre ou maintenez une flèche pour verser. Relâchez pour arrêter. Touchez pour agiter.",
-    "audioNote": "Le son démarre au toucher. Vérifiez le mode silencieux et le volume si nécessaire."
+    "audioNote": "Le son démarre au toucher. Vérifiez le mode silencieux et le volume si nécessaire.",
+    "enable": "Activer le mouvement",
+    "waiting": "En attente du capteur…",
+    "active": "Mouvement activé",
+    "disable": "Désactiver le mouvement",
+    "retry": "Aucun signal · Réessayer",
+    "upright": "Tenez l’appareil droit",
+    "lockTip": "Avant de verser, tenez l’appareil à la verticale et verrouillez la rotation."
   },
   "de": {
     "name": "Deutsch",
@@ -504,7 +580,14 @@ const messages = {
     "motionGuide": "Tippe oben auf das geneigte Handy, um die Bewegungserkennung ein- oder auszuschalten.",
     "instructions": "Erst aufrecht halten, dann zum Trinken neigen. Sanft schütteln. Zum Wechseln oben auf den Abwärtspfeil tippen, zum Auffüllen auf ↻.",
     "controls": "Zum Ausgießen über das Glas ziehen oder eine Pfeiltaste halten. Zum Stoppen loslassen. Zum Schwenken tippen.",
-    "audioNote": "Ton startet nach dem Tippen. Bei Stille Lautlosmodus und Lautstärke prüfen."
+    "audioNote": "Ton startet nach dem Tippen. Bei Stille Lautlosmodus und Lautstärke prüfen.",
+    "enable": "Bewegung aktivieren",
+    "waiting": "Warte auf Sensor…",
+    "active": "Bewegung aktiv",
+    "disable": "Bewegung deaktivieren",
+    "retry": "Kein Signal · Erneut versuchen",
+    "upright": "Gerät aufrecht halten",
+    "lockTip": "Vor dem Ausgießen das Gerät hochkant halten und die Bildschirmdrehung sperren."
   },
   "it": {
     "name": "Italiano",
@@ -536,7 +619,14 @@ const messages = {
     "motionGuide": "Tocca l’icona del telefono inclinato in alto per attivare o disattivare il sensore di movimento.",
     "instructions": "Tieni il dispositivo verticale, poi inclinalo per bere. Agita piano. Tocca la freccia verso il basso in alto per cambiare bevanda o ↻ per riempire.",
     "controls": "Trascina sul bicchiere o tieni premuta una freccia per versare. Rilascia per fermarti. Tocca per agitare.",
-    "audioNote": "L’audio parte al tocco. Se non senti nulla, controlla la modalità silenziosa e il volume."
+    "audioNote": "L’audio parte al tocco. Se non senti nulla, controlla la modalità silenziosa e il volume.",
+    "enable": "Attiva movimento",
+    "waiting": "In attesa del sensore…",
+    "active": "Movimento attivo",
+    "disable": "Disattiva movimento",
+    "retry": "Nessun segnale · Riprova",
+    "upright": "Tieni il dispositivo in verticale",
+    "lockTip": "Prima di versare, tieni il dispositivo in verticale e blocca la rotazione."
   },
   "ru": {
     "name": "Русский",
@@ -568,7 +658,14 @@ const messages = {
     "motionGuide": "Нажмите на значок наклонённого телефона вверху, чтобы включить или отключить датчик движения.",
     "instructions": "Держите устройство вертикально, затем наклоните, чтобы отпить. Слегка встряхните. Нажмите на стрелку вниз вверху экрана для смены напитка или ↻ для наполнения.",
     "controls": "Ведите пальцем по стакану или удерживайте стрелку, чтобы налить. Отпустите для остановки. Коснитесь, чтобы взболтать.",
-    "audioNote": "Звук включается после касания. Проверьте громкость и беззвучный режим."
+    "audioNote": "Звук включается после касания. Проверьте громкость и беззвучный режим.",
+    "enable": "Включить датчик движения",
+    "waiting": "Ждём сигнал…",
+    "active": "Датчик включён",
+    "disable": "Отключить датчик",
+    "retry": "Нет сигнала · Повторить",
+    "upright": "Держите устройство вертикально",
+    "lockTip": "Перед наливанием удерживайте устройство вертикально и заблокируйте поворот экрана."
   },
   "tr": {
     "name": "Türkçe",
@@ -600,7 +697,14 @@ const messages = {
     "motionGuide": "Hareket algılamayı açmak veya kapatmak için üstteki eğik telefon simgesine dokunun.",
     "instructions": "Cihazı dik tutup içmek için eğin. Hafifçe sallayın. İçecek değiştirmek için üstteki aşağı oka, doldurmak için ↻ simgesine dokunun.",
     "controls": "Dökmek için bardakta sürükleyin veya ok tuşunu basılı tutun. Durmak için bırakın. Çalkalamak için dokunun.",
-    "audioNote": "Ses dokununca başlar. Gerekirse sessiz modu ve ses düzeyini kontrol edin."
+    "audioNote": "Ses dokununca başlar. Gerekirse sessiz modu ve ses düzeyini kontrol edin.",
+    "enable": "Hareketi etkinleştir",
+    "waiting": "Sensör bekleniyor…",
+    "active": "Hareket etkin",
+    "disable": "Hareketi kapat",
+    "retry": "Sinyal yok · Tekrar dene",
+    "upright": "Cihazı dik tutun",
+    "lockTip": "Dökmeden önce cihazı dik tutun ve ekranı dikey konumda kilitleyin."
   },
   "ar": {
     "name": "العربية",
@@ -632,7 +736,14 @@ const messages = {
     "motionGuide": "اضغط على رمز الهاتف المائل في الأعلى لتشغيل استشعار الحركة أو إيقافه.",
     "instructions": "أمسك الجهاز عموديًا ثم أمله للشرب. رجّه برفق. اضغط على السهم المتجه للأسفل في أعلى الشاشة لتغيير المشروب أو ↻ لإعادة الملء.",
     "controls": "اسحب على الكوب أو اضغط باستمرار على سهم للسكب. اتركه للتوقف. انقر للتحريك.",
-    "audioNote": "يبدأ الصوت بعد النقر. تحقق من الوضع الصامت ومستوى الصوت إذا لم تسمعه."
+    "audioNote": "يبدأ الصوت بعد النقر. تحقق من الوضع الصامت ومستوى الصوت إذا لم تسمعه.",
+    "enable": "تفعيل استشعار الحركة",
+    "waiting": "بانتظار المستشعر…",
+    "active": "استشعار الحركة مفعّل",
+    "disable": "إيقاف استشعار الحركة",
+    "retry": "لا إشارة · أعد المحاولة",
+    "upright": "أمسك الجهاز بشكل عمودي",
+    "lockTip": "قبل السكب، أمسك الجهاز عموديًا وفعّل قفل تدوير الشاشة."
   },
   "hi": {
     "name": "हिन्दी",
@@ -664,7 +775,14 @@ const messages = {
     "motionGuide": "गति का पता लगाने की सुविधा चालू या बंद करने के लिए ऊपर झुके हुए फ़ोन के आइकन पर टैप करें।",
     "instructions": "डिवाइस सीधा रखें और पीने के लिए झुकाएँ। धीरे से हिलाएँ। पेय बदलने के लिए स्क्रीन के ऊपर नीचे की ओर इशारा करते तीर पर और भरने के लिए ↻ पर टैप करें।",
     "controls": "गिलास पर खींचें या तीर की कुंजी दबाकर रखें। रोकने के लिए छोड़ें। हिलाने के लिए टैप करें।",
-    "audioNote": "टैप करने पर आवाज़ शुरू होती है। आवाज़ न आए तो साइलेंट मोड और वॉल्यूम जाँचें।"
+    "audioNote": "टैप करने पर आवाज़ शुरू होती है। आवाज़ न आए तो साइलेंट मोड और वॉल्यूम जाँचें।",
+    "enable": "गति सेंसर चालू करें",
+    "waiting": "सेंसर की प्रतीक्षा…",
+    "active": "गति सेंसर चालू है",
+    "disable": "गति सेंसर बंद करें",
+    "retry": "सिग्नल नहीं · फिर कोशिश करें",
+    "upright": "डिवाइस को सीधा पकड़ें",
+    "lockTip": "उँडेलने से पहले डिवाइस को सीधा पकड़ें और स्क्रीन का घुमाव लॉक करें।"
   },
   "bn": {
     "name": "বাংলা",
@@ -696,7 +814,14 @@ const messages = {
     "motionGuide": "মোশন সেন্সর চালু বা বন্ধ করতে উপরের কাত করা ফোনের আইকনে চাপুন।",
     "instructions": "ডিভাইস সোজা ধরে তারপর কাত করে চুমুক দিন। আলতো ঝাঁকান। পানীয় বদলাতে স্ক্রিনের উপরের নিম্নমুখী তীরে বা ভরতে ↻ চাপুন।",
     "controls": "ঢালতে গ্লাসে টানুন বা তীর চিহ্নের বোতাম ধরে রাখুন। থামাতে ছেড়ে দিন। নাড়াতে ট্যাপ করুন।",
-    "audioNote": "ট্যাপ করলে শব্দ শুরু হয়। না শুনলে সাইলেন্ট মোড ও ভলিউম দেখুন।"
+    "audioNote": "ট্যাপ করলে শব্দ শুরু হয়। না শুনলে সাইলেন্ট মোড ও ভলিউম দেখুন।",
+    "enable": "গতি সেন্সর চালু করুন",
+    "waiting": "সেন্সরের অপেক্ষা…",
+    "active": "গতি সেন্সর চালু",
+    "disable": "গতি সেন্সর বন্ধ করুন",
+    "retry": "সংকেত নেই · আবার চেষ্টা করুন",
+    "upright": "ডিভাইসটি সোজা করে ধরুন",
+    "lockTip": "ঢালার আগে ডিভাইসটি সোজা করে ধরে স্ক্রিন ঘোরানো বন্ধ করুন।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -728,7 +853,14 @@ const messages = {
     "motionGuide": "Ketuk ikon ponsel miring di atas untuk menyalakan atau mematikan sensor gerak.",
     "instructions": "Pegang perangkat tegak lalu miringkan untuk minum. Kocok perlahan. Ketuk panah bawah di bagian atas layar untuk mengganti minuman atau ↻ untuk mengisi.",
     "controls": "Seret pada gelas atau tahan tombol panah untuk menuang. Lepaskan untuk berhenti. Ketuk untuk mengaduk.",
-    "audioNote": "Suara dimulai setelah diketuk. Periksa mode senyap dan volume jika tidak terdengar."
+    "audioNote": "Suara dimulai setelah diketuk. Periksa mode senyap dan volume jika tidak terdengar.",
+    "enable": "Aktifkan gerakan",
+    "waiting": "Menunggu sensor…",
+    "active": "Gerakan aktif",
+    "disable": "Matikan gerakan",
+    "retry": "Tanpa sinyal · Coba lagi",
+    "upright": "Pegang perangkat dengan tegak",
+    "lockTip": "Sebelum menuang, pegang perangkat dengan tegak dan kunci rotasi layar."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -760,7 +892,14 @@ const messages = {
     "motionGuide": "Chạm vào biểu tượng điện thoại nghiêng ở trên để bật hoặc tắt cảm biến chuyển động.",
     "instructions": "Giữ máy thẳng đứng rồi nghiêng để uống. Lắc nhẹ để khuấy. Chạm vào mũi tên xuống ở đầu màn hình để đổi đồ uống hoặc ↻ để rót đầy.",
     "controls": "Kéo trên ly hoặc giữ phím mũi tên để rót. Thả ra để dừng. Chạm để lắc.",
-    "audioNote": "Âm thanh bắt đầu sau khi chạm. Kiểm tra chế độ im lặng và âm lượng nếu không nghe thấy."
+    "audioNote": "Âm thanh bắt đầu sau khi chạm. Kiểm tra chế độ im lặng và âm lượng nếu không nghe thấy.",
+    "enable": "Bật cảm biến chuyển động",
+    "waiting": "Đang chờ cảm biến…",
+    "active": "Đã bật cảm biến",
+    "disable": "Tắt cảm biến",
+    "retry": "Không có tín hiệu · Thử lại",
+    "upright": "Giữ thiết bị thẳng đứng",
+    "lockTip": "Trước khi rót, hãy giữ thiết bị thẳng đứng và khóa xoay màn hình."
   },
   "th": {
     "name": "ไทย",
@@ -792,7 +931,14 @@ const messages = {
     "motionGuide": "แตะไอคอนโทรศัพท์เอียงด้านบนเพื่อเปิดหรือปิดการตรวจจับการเคลื่อนไหว",
     "instructions": "ถือเครื่องตั้งตรงแล้วเอียงเพื่อดื่ม เขย่าเบา ๆ เพื่อคน แตะลูกศรลงด้านบนเพื่อเปลี่ยนเครื่องดื่มหรือ ↻ เพื่อเติม",
     "controls": "ลากบนแก้วหรือกดปุ่มลูกศรค้างไว้เพื่อเท ปล่อยเพื่อหยุด แตะเพื่อเขย่า",
-    "audioNote": "เสียงเริ่มเมื่อแตะ หากไม่ได้ยินให้ตรวจสอบโหมดปิดเสียงและระดับเสียง"
+    "audioNote": "เสียงเริ่มเมื่อแตะ หากไม่ได้ยินให้ตรวจสอบโหมดปิดเสียงและระดับเสียง",
+    "enable": "เปิดการตรวจจับการเคลื่อนไหว",
+    "waiting": "กำลังรอสัญญาณ…",
+    "active": "เปิดเซ็นเซอร์แล้ว",
+    "disable": "ปิดเซ็นเซอร์",
+    "retry": "ไม่มีสัญญาณ · ลองอีกครั้ง",
+    "upright": "ถืออุปกรณ์ให้ตั้งตรง",
+    "lockTip": "ก่อนเท ให้ถืออุปกรณ์ในแนวตั้งแล้วล็อกการหมุนหน้าจอ"
   }
 };
 
@@ -889,6 +1035,33 @@ const Liquid = (() => {
     return {x,y};
   }
 
+  // DeviceMotion reports acceleration along hardware axes. Infer the sign
+  // while upright because browsers differ in accelerometer polarity.
+  function sampleMotion(state,event,portrait,now) {
+    const valid=v=>v && [v.x,v.y,v.z].every(Number.isFinite);
+    const raw=event.accelerationIncludingGravity;
+    if(!valid(raw))return;
+    const a=valid(event.acceleration)?event.acceleration:null;
+    const X=raw.x-(a?.x??0),Y=raw.y-(a?.y??0),Z=raw.z-(a?.z??0);
+    const size=Math.hypot(X,Y,Z);
+    if(size<2||size>24)return;
+    const angle=portrait*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
+    const x=X*c-Y*s,y=Y*c+X*s;
+    if(!state.sign){
+      if(Math.abs(y)<.86*size||size<7||size>13)return {upright:false};
+      state.sign=Math.sign(y);
+    }
+    const scale=state.sign/size;
+    const next={x:-x*scale,y:y*scale,z:Z*scale};
+    const elapsed=now-state.last;
+    const k=state.g&&elapsed<400?1-Math.exp(-Math.max(1,elapsed)/65):1;
+    const g=state.g??next;
+    for(const axis of ['x','y','z'])g[axis]+=(next[axis]-g[axis])*k;
+    state.g=g;state.last=now;
+    const shake=a?clamp((Math.hypot(a.x,a.y,a.z)-1.1)/9,0,1):0;
+    return {g,shake};
+  }
+
   function gravity(beta,gamma,rotation) {
     const r = Math.PI/180, b=beta*r, g=gamma*r, a=rotation*r;
     const x = Math.cos(b)*Math.sin(g), y=Math.sin(b);
@@ -900,14 +1073,16 @@ const Liquid = (() => {
   function tilt(input,g) {
     if (g.y>.69) input.armed=true;
     if (!input.armed) return 0;
-    if (Math.abs(g.x)>.055) input.side = Math.sign(g.x);
+    if (Math.abs(g.x)>Math.max(.055,.4*Math.abs(g.z))) input.side = Math.sign(g.x);
     const side = input.side || 1;
     const roll = Math.atan2(Math.abs(g.x)<.025 ? 0 : Math.abs(g.x),Math.max(.05,g.y));
-    const sip = clamp((.65-g.y)*2.57,0,2.6);
+    // Pitch toward the mouth should start pouring at a similar angle to side tilt.
+    const pitch = Math.atan2(Math.abs(g.z),Math.max(0,g.y));
+    const sip = clamp(Math.max(pitch-.06,(.65-g.y)*2.57),0,2.6);
     if (g.y<0) return side*Math.max(sip,Math.PI/2);
     return side*Math.max(roll, sip);
   }
-  return {clamp, full, create, plane, step, orientation, toCup, gravity, tilt};
+  return {clamp, full, create, plane, step, orientation, toCup, sampleMotion, gravity, tilt};
 })();
 if (typeof module !== 'undefined') module.exports = Liquid;
 </script>
@@ -1355,8 +1530,13 @@ const Glass = (() => {
         drop(c,347+Math.sin(k*17)*2,h*(.17+.72*k),5.3*Math.sin(k*Math.PI));
       }
       if(s.flow>.004){
-        const side=p.x>0?1:-1,x=200+side*186;
-        stream(c,[x,9],[x+side*10,-40],6+22*s.flow,palette,t);
+        // Spread the stream along the wetted portion of the lower lip.
+        const side=p.x>0?1:-1;
+        const wet=(Math.max(0,400*p.x)-p.d)/Math.max(.01,Math.abs(p.x));
+        const width=Math.min(5+wet*.45,5+46*s.flow);
+        const x=200+side*(198-width);
+        stream(c,[x,12],[x+side*14,-42],width,palette,t);
+        oval(c,x,2,width*1.06,4+3*s.flow,light+'55','#ffffffab',1.1);
       }
       return impact;
     }
@@ -1474,7 +1654,7 @@ const view=Glass.create(cup), s=Liquid.create();
 const audio=glassAudio(()=>notice('audioNote'));
 const settings={armed:false,side:1};
 let drag=null, key=0, target=0, force=0, enabled=false, tick=0;
-let lastSample=0, sensorTimer, available=false, lastTarget=0;
+let lastSample=0, sensorTimer, lastTarget=0;
 const paused=()=>document.hidden||picker.open||guide.open;
 el('version').textContent=RELEASE;
 audio.set(soundOn);
@@ -1485,6 +1665,7 @@ for(const [code,text] of Object.entries(messages))language.add(new Option(text.n
 function notice(field,duration=4200){
   clearTimeout(noticeTimer);
   el('notice').textContent=field?t[field]:'';
+  el('notice').classList.toggle('ready',field==='active');
   if(field)noticeTimer=setTimeout(()=>notice(),duration);
 }
 function label(){
@@ -1505,7 +1686,7 @@ function translate(){
   el('dismiss').setAttribute('aria-label',t.close);
   cup.setAttribute('aria-label',t.controls);
   for(const node of document.querySelectorAll('[data-text]')) node.textContent=t[node.dataset.text];
-  label();
+  label();showMotion(state);
 }
 language.onchange=()=>{
   choice=matchLanguage(language.value);
@@ -1613,7 +1794,8 @@ document.addEventListener('pointerdown',e=>{
   if(!paused()&& !el('sound').contains(e.target))audio.unlock();
 },{passive:true});
 cup.onpointerdown=e=>{
-  if(drag||e.button!==0)return;
+  if(drag||e.button!==0||enabled)return;
+  showMotion('off');
   cup.setPointerCapture(e.pointerId);
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:performance.now(),value:0};
 };
@@ -1641,55 +1823,117 @@ window.addEventListener('keydown',e=>{
   e.preventDefault(); if(!e.repeat){key=arrows[e.key];audio.unlock()}
 });
 window.addEventListener('keyup',e=>{if(e.key in arrows)key=0});
-window.addEventListener('blur',resetInput);
-document.addEventListener('visibilitychange',resetInput);
-
-function onOrientation(e){
-  if(!enabled||paused()||!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return;
-  const g=Liquid.gravity(e.beta,e.gamma,portrait??0);
+window.addEventListener('blur',()=>{drag=null;key=0;audio.hush()});
+const setup=el('motionSetup'), start=el('startMotion');
+const hasMotion=!!window.DeviceMotionEvent;
+const sensorAPI=window.DeviceMotionEvent||window.DeviceOrientationEvent;
+let state='off',sample={},lockFailed=typeof screen.orientation?.lock!=='function';
+let lockHeld=false,session=0;
+function showMotion(next){
+  state=next;
+  const ready=state==='active',waiting=state==='waiting'||state==='upright';
+  motion.setAttribute('aria-pressed',String(ready));
+  motion.disabled=state==='waiting';
+  const label=ready?'disable':state==='retry'?'retry':waiting?state:'enable';
+  motion.title=t[label];
+  motion.setAttribute('aria-label',t[label]);
+  start.textContent=t[label];
+  start.disabled=waiting;
+  setup.hidden=motion.hidden||ready||state==='off'||state==='blocked';
+  el('lockTip').hidden=!lockFailed||waiting;
+  el('lockGuide').hidden=motion.hidden;
+  el('motionGuide').hidden=motion.hidden;
+}
+function watchSignal(){
+  clearTimeout(sensorTimer);
+  if(!enabled||paused())return;
+  sensorTimer=setTimeout(()=>{
+    if(paused()||!enabled)return;
+    const age=performance.now()-lastSample;
+    if(age>=3400)stopMotion('retry');
+    else watchSignal();
+  },Math.max(100,3500-(performance.now()-lastSample)));
+}
+function resumeSensor(){
+  if(!enabled||paused())return;
+  sample={sign:sample.sign};lastSample=performance.now();
+  showMotion('upright');watchSignal();
+}
+function acceptGravity(g,shake=0){
   const now=performance.now();
-  if(!available){
-    available=true;clearTimeout(sensorTimer);
-    motion.setAttribute('aria-pressed','true');notice();
+  if(!settings.armed){
+    if(!g||g.y<.86){
+      lastSample=now;
+      if(state!=='upright')showMotion('upright');
+      return;
+    }
+    showMotion('active');
+    if(!el('notice').textContent)notice('active',850);
   }
   const next=Liquid.tilt(settings,g);
   if(now-lastSample<150)force=Math.max(force,Math.min(1,Math.abs(next-lastTarget)*2));
-  lastSample=now;lastTarget=next;target=next;
+  force=Math.max(force,shake);
+  lastSample=now;lastTarget=target=next;
 }
-function acceleration(e){
+function onMotion(e){
   if(!enabled||paused())return;
-  const a=e.acceleration;
-  if(a)force=Math.max(force,Liquid.clamp((Math.hypot(a.x||0,a.y||0,a.z||0)-1.1)/9,0,1));
+  const reading=Liquid.sampleMotion(sample,e,portrait??0,performance.now());
+  if(reading)acceptGravity(reading.g,reading.shake);
 }
-function stopMotion(){
-  enabled=available=false;clearTimeout(sensorTimer);
+function onOrientation(e){
+  if(!enabled||paused()||!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return;
+  acceptGravity(Liquid.gravity(e.beta,e.gamma,portrait??0));
+}
+function stopMotion(next='off'){
+  session++;
+  enabled=false;
+  clearTimeout(sensorTimer);
+  window.removeEventListener('devicemotion',onMotion);
   window.removeEventListener('deviceorientation',onOrientation);
-  window.removeEventListener('devicemotion',acceleration);
-  motion.setAttribute('aria-pressed','false');resetInput();
+  if(lockHeld){screen.orientation?.unlock?.();lockHeld=false}
+  resetInput();notice();showMotion(next);
 }
-motion.onclick=async()=>{
-  if(enabled){stopMotion();return}
-  motion.disabled=true;
+async function lockPortrait(id){
+  if(!screen.orientation?.lock)return;
   try{
-    const orientation=window.DeviceOrientationEvent,movement=window.DeviceMotionEvent;
-    if(!isSecureContext||!orientation)throw Error();
-    const [ok,motionOK]=await Promise.all([
-      orientation.requestPermission?.()??'granted',
-      movement?.requestPermission?.()?.catch(()=> 'denied')??'granted'
-    ]);
-    if(ok!=='granted')throw Error();
-    startMotion(motionOK==='granted');
-  }catch{stopMotion();notice('fallback')}
-  finally{motion.disabled=false}
-};
-function startMotion(shake){
-  enabled=true;
-  window.addEventListener('deviceorientation',onOrientation);
-  if(shake)window.addEventListener('devicemotion',acceleration);
-  sensorTimer=setTimeout(()=>{if(!available){stopMotion();notice('fallback')}},2800);
+    await screen.orientation.lock('portrait-primary');
+    if(id!==session){if(!enabled)screen.orientation.unlock?.();return}
+    lockHeld=true;lockFailed=false;
+  }catch{
+    if(id!==session)return;
+    lockFailed=true;
+    notice('lockTip',4200);
+  }
 }
+async function enableMotion(){
+  if(enabled){stopMotion();return}
+  if(motion.disabled||motion.hidden)return;
+  const id=++session;
+  resetInput();notice();showMotion('waiting');
+  try{
+    const ok=await (sensorAPI.requestPermission?.()??'granted');
+    if(id!==session)return;
+    if(ok!=='granted')throw Error();
+    enabled=true;sample={};lastSample=performance.now();
+    if(hasMotion)window.addEventListener('devicemotion',onMotion);
+    else window.addEventListener('deviceorientation',onOrientation);
+    showMotion('upright');watchSignal();
+    lockPortrait(id);
+  }catch{stopMotion('blocked');notice('fallback')}
+}
+motion.onclick=start.onclick=enableMotion;
+for(const box of [picker,guide])box.addEventListener('close',resumeSensor);
+document.addEventListener('visibilitychange',()=>{
+  resetInput();
+  if(document.hidden)clearTimeout(sensorTimer);
+  else resumeSensor();
+});
 function draw(now){
   if(!paused()){
+    // A frozen sensor must not drain the rest of a glass.
+    if(enabled&&settings.armed&&now-lastSample>450){
+      resetInput();showMotion('upright');
+    }
     // Let quiet glasses rest at 24 fps. Interactions resume at display speed.
     const quiet=!drag&&!key&&!s.filling&&!s.flow&&force<.01&&s.stir<.01&&
       Math.abs(s.angle-target)<.002&&Math.abs(s.speed)<.005&&s.wave<.004;
@@ -1710,9 +1954,9 @@ orient();
 view.resize(kind);
 new ResizeObserver(()=>{view.resize(kind);view.render(s,0)}).observe(cup);
 if(touch){
-  motion.hidden=false;
-  if(isSecureContext && window.DeviceOrientationEvent && !window.DeviceOrientationEvent.requestPermission)startMotion(true);
-  else if(!isSecureContext||!window.DeviceOrientationEvent){motion.hidden=true;notice('fallback')}
+  motion.hidden=!isSecureContext||!sensorAPI;
+  if(motion.hidden)notice('fallback');
+  else showMotion('enable');
 }
 requestAnimationFrame(draw);
 </script>
