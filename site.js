@@ -64,7 +64,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 
 // Count public page visits only. Keep URL parameters and application data private.
 (() => {
-  const path = '/webDrinks/';
+  const path = '/drinks/';
   if (typeof window === 'undefined' || location.origin !== 'https://peterkuo.github.io' ||
       (location.pathname !== path && location.pathname !== path + 'index.html') ||
       window.top !== window.self || !navigator.onLine) return;
@@ -74,7 +74,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     document.removeEventListener('visibilitychange', countVisit);
     if (!navigator.onLine) return;
     const endpoint = 'https://taione.goatcounter.com/count?p=' + path +
-      '&t=webDrinks&rnd=' + Math.random().toString(36).slice(2);
+      '&t=drinks&rnd=' + Math.random().toString(36).slice(2);
     fetch(endpoint, {
       mode: 'no-cors', credentials: 'omit', referrerPolicy: 'origin',
       cache: 'no-store'
@@ -87,7 +87,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 
 (() => {
   if (typeof window === 'undefined' || location.origin !== 'https://peterkuo.github.io' ||
-      !['/webDrinks/', '/webDrinks/index.html'].includes(location.pathname)) return;
+      !['/drinks/', '/drinks/index.html'].includes(location.pathname)) return;
   const labels = {
     en: 'Online page views only', 'zh-TW': '只統計線上頁面瀏覽', 'zh-CN': '仅统计在线页面浏览',
     ja: 'オンラインのページ閲覧のみ', ko: '온라인 페이지 조회만 집계',

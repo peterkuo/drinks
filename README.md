@@ -1,12 +1,12 @@
-# webDrinks
+# Drinking Glass
 
-**[Open webDrinks](https://peterkuo.github.io/webDrinks/)** · [Browse all apps](https://peterkuo.github.io/webApps/)
+**[Open Drinking Glass](https://peterkuo.github.io/drinks/)** · [Browse all apps](https://peterkuo.github.io/apps/)
 
 A virtual glass for iPhone, iPad, Android phones and tablets, and desktop browsers. Pick ice water, beer, cola, a hot Americano or bubble milk tea. Hold the device upright, shake gently or tilt to take a sip. Tap the down arrow at the top to choose a drink. Use ↻ beside it to top up. A full glass ripples when tapped.
 
 ## Page views
 
-On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/webDrinks/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/drinks/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
 
 ## Controls and limitations
 
@@ -17,7 +17,7 @@ On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) co
 - The language, last drink and sound preference are stored locally when available. A new visit starts with a full glass. No account, microphone or external assets. Sensor data stays on the device. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs IP addresses for security.
 - Open **?** to select one of 18 languages. Automatic uses your primary browser language or English if unsupported. A URL like `?lang=zh-TW` overrides your preference for that visit.
 
-[English](https://peterkuo.github.io/webDrinks/?lang=en) · [繁體中文](https://peterkuo.github.io/webDrinks/?lang=zh-TW) · [简体中文](https://peterkuo.github.io/webDrinks/?lang=zh-CN) · [日本語](https://peterkuo.github.io/webDrinks/?lang=ja) · [한국어](https://peterkuo.github.io/webDrinks/?lang=ko) · [Español](https://peterkuo.github.io/webDrinks/?lang=es) · [Português](https://peterkuo.github.io/webDrinks/?lang=pt) · [Français](https://peterkuo.github.io/webDrinks/?lang=fr) · [Deutsch](https://peterkuo.github.io/webDrinks/?lang=de) · [Italiano](https://peterkuo.github.io/webDrinks/?lang=it) · [Русский](https://peterkuo.github.io/webDrinks/?lang=ru) · [Türkçe](https://peterkuo.github.io/webDrinks/?lang=tr) · [العربية](https://peterkuo.github.io/webDrinks/?lang=ar) · [हिन्दी](https://peterkuo.github.io/webDrinks/?lang=hi) · [বাংলা](https://peterkuo.github.io/webDrinks/?lang=bn) · [Bahasa Indonesia](https://peterkuo.github.io/webDrinks/?lang=id) · [Tiếng Việt](https://peterkuo.github.io/webDrinks/?lang=vi) · [ไทย](https://peterkuo.github.io/webDrinks/?lang=th)
+[English](https://peterkuo.github.io/drinks/?lang=en) · [繁體中文](https://peterkuo.github.io/drinks/?lang=zh-TW) · [简体中文](https://peterkuo.github.io/drinks/?lang=zh-CN) · [日本語](https://peterkuo.github.io/drinks/?lang=ja) · [한국어](https://peterkuo.github.io/drinks/?lang=ko) · [Español](https://peterkuo.github.io/drinks/?lang=es) · [Português](https://peterkuo.github.io/drinks/?lang=pt) · [Français](https://peterkuo.github.io/drinks/?lang=fr) · [Deutsch](https://peterkuo.github.io/drinks/?lang=de) · [Italiano](https://peterkuo.github.io/drinks/?lang=it) · [Русский](https://peterkuo.github.io/drinks/?lang=ru) · [Türkçe](https://peterkuo.github.io/drinks/?lang=tr) · [العربية](https://peterkuo.github.io/drinks/?lang=ar) · [हिन्दी](https://peterkuo.github.io/drinks/?lang=hi) · [বাংলা](https://peterkuo.github.io/drinks/?lang=bn) · [Bahasa Indonesia](https://peterkuo.github.io/drinks/?lang=id) · [Tiếng Việt](https://peterkuo.github.io/drinks/?lang=vi) · [ไทย](https://peterkuo.github.io/drinks/?lang=th)
 
 ## Install, save and update
 
@@ -25,7 +25,7 @@ In Safari on iPhone or iPad, choose **Share → Add to Home Screen → Add**. On
 
 Browser tabs check for a newer release each time you open or reload the page. Installed apps keep a separate cached version. Use **? → Check for updates and install** inside the installed app to upgrade it. An incomplete download leaves the installed version in place. Clearing browser data or losing the cache may load a newer release.
 
-To keep this version, press **Ctrl+S** or **⌘S**, or choose **? → Download offline HTML**. Open the downloaded `webDrinks.html` by itself in a browser that supports JavaScript. Motion and audio availability depend on the browser. The file never checks for updates, even online. Keep it and download a new copy for later versions.
+To keep this version, press **Ctrl+S** or **⌘S**, or choose **? → Download offline HTML**. Open the downloaded `drinks.html` by itself in a browser that supports JavaScript. Motion and audio availability depend on the browser. The file never checks for updates, even online. Keep it and download a new copy for later versions.
 
 ## Development
 

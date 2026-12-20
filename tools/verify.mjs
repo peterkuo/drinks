@@ -175,7 +175,7 @@ test('reserve extra space below the top inset and provide public names for every
   assert.match(css, /--top-gap:\s*[1-9]\d*px/);
   const names = JSON.parse(read('tools/directory-names.json'));
   assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
-  for(const label of Object.values(names)) assert.ok(label.trim() && label!=='webDrinks');
+  for(const label of Object.values(names)) assert.ok(label.trim() && label!=='drinks');
   assert.equal(names['zh-TW'],'飲料杯');
   assert.equal(names['zh-CN'],'饮料杯');
   assert.equal(names.en,'Drinking Glass');
@@ -200,7 +200,7 @@ test('compact glass controls stay in the header and the full names stay in the m
 });
 
 test('Pages links and sitemap match the automatic entry and all languages',()=>{
-  const base='https://peterkuo.github.io/webDrinks/';
+  const base='https://peterkuo.github.io/drinks/';
   const html=read('index.html');
   assert.ok(html.includes('<link rel="canonical" href="'+base+'">'));
   const links=[...html.matchAll(/rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map(m=>m.slice(1));
@@ -256,7 +256,7 @@ test('browser launches advance independently from installed windows, including o
 });
 
 test('one public GoatCounter visit, isolated from private URLs and offline use', () => {
-  const entry = 'https://peterkuo.github.io/webDrinks/';
+  const entry = 'https://peterkuo.github.io/drinks/';
   const code = read('site.js').split('// Count public page visits only.')[1].split('// End page count.')[0];
   function simulate(url, online = true, frame = false) {
     const hits = [], handlers = new Set();
@@ -281,13 +281,13 @@ test('one public GoatCounter visit, isolated from private URLs and offline use',
     const [[u,options]] = hits;
     assert.equal(u.origin+u.pathname,'https://taione.goatcounter.com/count');
     assert.deepEqual([...u.searchParams.keys()],['p','t','rnd']);
-    assert.equal(u.searchParams.get('p'),'/webDrinks/');
-    assert.equal(u.searchParams.get('t'),'webDrinks');
+    assert.equal(u.searchParams.get('p'),'/drinks/');
+    assert.equal(u.searchParams.get('t'),'drinks');
     assert.equal(options.credentials,'omit');
     assert.equal(options.referrerPolicy,'origin');
   }
-  for (const addr of ['file:///webDrinks/index.html','http://localhost/webDrinks/',
-    'https://example.org/webDrinks/',entry+'other.html',entry+'offline.html',entry+'nested/']) {
+  for (const addr of ['file:///drinks/index.html','http://localhost/drinks/',
+    'https://example.org/drinks/',entry+'other.html',entry+'offline.html',entry+'nested/']) {
     assert.equal(simulate(addr).length,0);
   }
   assert.equal(simulate(entry,false).length,0);

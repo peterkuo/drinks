@@ -71,3 +71,7 @@ node tools/preview.mjs
 - 實機待測 iPhone、iPad Safari 和 Android 手機、平板 Chrome 的感應授權、傾斜方向、搖晃力道、旋轉、音量與靜音、主畫面離線冷啟動、頂端清晰度、安全區與工具列伸縮。Windows 上的模擬快捷鍵無法取代 Mac ⌘S 測試。各語系仍可請母語者校對。
 - 網站地圖、canonical、hreflang 與英文 README 包含自動入口及 18 個語言。名稱及權利初查見 docs/RIGHTS.md。未指定統計站台或搜尋驗證資料，未啟用、未提交網站地圖、未確認收錄。
 - 發布使用 node tools/publish.mjs。以 git rev-parse HEAD 和 git ls-remote origin refs/heads/main 比對提交。用 gh api repos/peterkuo/webDrinks/pages/builds/latest 查核建置，再用正式首頁、version.js、offline.html 和公開 webApps 清單核對實際部署。發布重試先確認遠端狀態。
+
+## v011 · 直接更名
+
+- webDrinks 移至 [drinks](https://peterkuo.github.io/drinks/)，保留 Git 歷史、舊版封存與原有偏好儲存鍵。舊圖示可能需要從新網址重新加入主畫面。後續使用新專案名稱，較早的紀錄沿用當時路徑。
