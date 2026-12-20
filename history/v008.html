@@ -1,0 +1,2259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#eaf2f2">
+  <meta name="description" content="Shake, tilt and pour five drinks from a virtual glass on your phone or tablet. Play offline or drag to pour on a desktop.">
+  <title>webDrinks</title>
+  <meta name="apple-mobile-web-app-title" content="Drinking Glass">
+  <meta name="application-name" content="Drinking Glass">
+  <meta name="robots" content="noindex">
+  <style>
+* { box-sizing:border-box }
+:root {
+  font:16px/1.5 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;
+  color:#223739;
+  background:#eaf2f2;
+  --top-gap:40px;
+  --angle:0deg; --w:100vw; --h:100vh;
+  --north:env(safe-area-inset-top,0px); --east:env(safe-area-inset-right,0px);
+  --south:env(safe-area-inset-bottom,0px); --west:env(safe-area-inset-left,0px);
+  --top:var(--north); --right:var(--east); --bottom:var(--south); --left:var(--west);
+}
+:root[data-turn="90"],:root[data-turn="270"] { --w:100vh; --h:100vw }
+@supports (height:100dvh) {
+  :root { --h:100dvh }
+  :root[data-turn="90"],:root[data-turn="270"] { --w:100dvh }
+}
+:root[data-turn="90"] {
+  --angle:-90deg; --top:var(--west); --right:var(--north); --bottom:var(--east); --left:var(--south);
+}
+:root[data-turn="180"] {
+  --angle:180deg; --top:var(--south); --right:var(--west); --bottom:var(--north); --left:var(--east);
+}
+:root[data-turn="270"] {
+  --angle:90deg; --top:var(--east); --right:var(--south); --bottom:var(--west); --left:var(--north);
+}
+main,dialog {
+  position:fixed; inset:50% auto auto 50%; margin:0;
+  transform:translate(-50%,-50%) rotate(var(--angle));
+}
+body {
+  margin:0; height:100vh; height:100dvh; overflow:hidden;
+  background:radial-gradient(ellipse at 35% 12%,#fcfdfb,transparent 68%),
+    linear-gradient(165deg,#dfe9e9,#cbdadc 80%,#dfebeb);
+}
+main {
+  height:var(--h); width:min(var(--w),var(--h) * .76); container-type:inline-size;
+  -webkit-user-select:none;user-select:none;
+}
+body:has([data-drink="beer"]),body:has([data-drink="milk"]) { background:linear-gradient(145deg,#fffaf0,#e1d8c9) }
+body:has([data-drink="cola"]),body:has([data-drink="coffee"]) { background:linear-gradient(145deg,#faf5ed,#d5c8be) }
+#cup { display:block; width:100%; height:100%; touch-action:none; cursor:grab; -webkit-touch-callout:none }
+#cup:active { cursor:grabbing }
+button, select, a { -webkit-tap-highlight-color:transparent; touch-action:manipulation; cursor:pointer; font:inherit; color:inherit }
+button { display:inline-flex; align-items:center; justify-content:center; border:0; background:none; padding:0; min-width:44px; min-height:44px; border-radius:50%; transition:transform .12s,background-color .15s }
+button:active { transform:scale(.94) }
+[hidden] { display:none!important }
+:focus-visible { outline:3px solid #2672ab;outline-offset:1px }
+#cup:focus-visible { outline-offset:-6px }
+svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; flex:none }
+header {
+  position:absolute;
+  left:max(6%,var(--left));
+  right:max(6%,var(--right));
+  --top-gap:max(42px,min(11cqw,var(--h) * .075));
+  top:calc(var(--top) + var(--top-gap));
+  display:flex; align-items:center; gap:clamp(0px,calc(5cqw - 16px),9px);
+  pointer-events:none; transition:opacity .3s;
+}
+header button {
+  pointer-events:auto; flex:none; width:44px; height:44px;
+  color:rgba(27,45,48,.55); border-radius:22px;
+}
+header svg { width:20px; height:20px; filter:drop-shadow(0 0 1.5px #ffffffc9) }
+#version { font:500 12px/1 system-ui; letter-spacing:.05em; color:#35494baa; margin-inline:5px auto; text-shadow:0 0 4px white }
+#pick { width:52px }
+#motion[aria-pressed=true] .off, #motion[aria-pressed=false] .on,
+#sound[aria-pressed=true] .off, #sound[aria-pressed=false] .on { display:none }
+#refill.busy svg { animation:turn .95s ease-out }
+@keyframes turn { to { transform:rotate(360deg) } }
+.pouring header { opacity:.12 }
+header:has(:focus-visible) { opacity:1 }
+header button:active, header button:focus-visible { color:#1c3436; background:#ffffff59 }
+@media(hover:hover) {
+  header:has(button:hover) { opacity:1 }
+  header button:hover { color:#1c3436; background:#ffffff52 }
+}
+@container (max-width:312px) {
+  header { left:max(3%,var(--left)); right:max(3%,var(--right)) }
+  #version { font-size:11px; margin-inline-start:0 }
+  #pick { width:44px }
+}
+#motionSetup {
+  position:absolute; top:52%; left:50%; transform:translate(-50%,-50%);
+  width:min(82%,310px); text-align:center; pointer-events:none;
+}
+#startMotion {
+  pointer-events:auto; padding:11px 22px; border-radius:28px; max-width:100%;
+  font-weight:600; background:#fbffffed; box-shadow:0 4px 18px #13303424;
+}
+#startMotion:disabled { opacity:1; cursor:default }
+#lockTip { display:block; margin:9px auto 0; width:fit-content; font-size:14px; line-height:1.5;
+  border-radius:15px; background:#fbffffe6; padding:6px 12px }
+#motion[aria-pressed=true] { color:#156349c7 }
+#motionSetup:not([hidden]) + #notice { top:78% }
+#notice { position:absolute; top:42%; left:50%; transform:translate(-50%,-50%); text-align:center; margin:0; width:max-content; max-width:75%; border-radius:20px; padding:10px 18px; background:#fffffff0; pointer-events:none; font-size:14px; box-shadow:0 6px 24px #122f3815 }
+#notice:empty { display:none }
+#notice.ready { animation:fade-ready .85s ease-in forwards }
+@keyframes fade-ready { 65% { opacity:1 } to { opacity:0 } }
+dialog { color:inherit; background:#fbfcfa; max-width:none; width:min(var(--w) * .92 - var(--left) - var(--right),420px); padding:0 24px 22px; border:none; border-radius:26px; max-height:calc(var(--h) * .92 - var(--top) - var(--bottom)); box-shadow:0 16px 70px #09253735; overscroll-behavior:contain }
+#guideBox { transform:translate(-50%,-50%) rotate(var(--angle)) translate(calc((var(--left) - var(--right)) / 2),calc((var(--top) - var(--bottom)) / 2)) }
+dialog::backdrop { background:#0c222846; backdrop-filter:blur(6px) }
+form,label { display:flex; align-items:center; justify-content:space-between; gap:12px }
+form { position:sticky; top:0; background:#fbfcfa; padding:14px 0 8px; z-index:1 }
+h2 { font-size:21px; margin:0 }
+form button { font-size:26px; background:#edf1ef; margin-inline-end:-6px }
+h3 { margin:16px 0 0; font-size:16px }
+h3 + p { margin-top:4px }
+p { margin:14px 0 }
+label { margin-top:8px;flex-wrap:wrap }
+select,#update { font-size:16px; border:1px solid #476b7030; border-radius:12px; background:#e9f1f0; padding:10px; max-width:100% }
+#update { width:100%; background:#285855; color:white }
+#updateStatus,#offline { display:block; margin-top:14px }
+a { color:#215862; text-underline-offset:3px }
+footer { border-top:1px solid #19383d20; font-size:14px }
+pre { white-space:pre-wrap;overflow-wrap:anywhere }
+#picker {
+  --edge: max(12px,var(--left),var(--right));
+  --menu-width: min(300px,var(--w) - 2 * var(--edge));
+  width:var(--menu-width); margin:0; padding:0 12px 12px;
+  --menu-left:clamp(var(--edge),var(--anchor) - var(--menu-width) / 2,var(--w) - var(--menu-width) - var(--edge));
+  transform-origin:0 0;
+  transform:rotate(var(--angle)) translate(calc(var(--menu-left) - var(--w) / 2),calc(var(--menu-top) - var(--h) / 2));
+  max-height:calc(var(--h) - var(--menu-top) - var(--bottom) - 10px);
+  border-radius:20px; background:#f9fcfbf5; box-shadow:0 12px 36px #1832382b;
+}
+#picker::backdrop { background:#122c3617; backdrop-filter:none }
+#picker form { margin-inline:8px; padding:8px 0 4px; background:#f9fcfb }
+#picker h2 { font-size:18px }
+#picker form button { background:none }
+#drinks button { display:flex; justify-content:start; text-align:start; width:100%; gap:12px; padding:6px 12px; border-radius:12px; font-size:16px; font-weight:550 }
+#drinks button[aria-pressed=true] { background:#e4efed }
+#drinks button[aria-pressed=true]::after { content:'✓'; margin-inline-start:auto }
+#drinks button:hover { background:#d7e9e8 }
+#drinks canvas { width:33px;height:38px;flex:none }
+:root[data-short] main { width:min(var(--w),max(290px,var(--h) * .9)) }
+:root[data-short] header { --top-gap:max(28px,min(11cqw,var(--h) * .075)) }
+:root[data-short] #drinks button { padding-block:3px }
+:root[data-wide] #picker { --menu-width:min(484px,var(--w) - 2 * var(--edge)); padding:0 8px 8px }
+:root[data-wide] #picker form { padding:0 }
+:root[data-wide] #drinks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 6px }
+:root[data-wide] #drinks button { gap:6px; font-size:14px; line-height:1.25; padding:3px 7px; overflow-wrap:anywhere }
+:root[data-wide] #drinks canvas { width:28px; height:32px }
+@media (pointer:coarse) {
+  :root main, :root[data-short] main { width:var(--w) }
+  :root[data-landscape] header { --top-gap:max(28px,var(--h) * .064) }
+}
+@media(prefers-reduced-motion:reduce) {
+  * { transition:none!important;animation:none!important }
+}
+
+/* Keep the release chooser inside Help. Allow long labels and large text. */
+#versions, #versions * { box-sizing:border-box }
+#versions { margin-block:1rem; border-block:1px solid color-mix(in srgb, currentColor 22%, transparent); overflow-wrap:anywhere }
+#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
+#versions[open] { padding-bottom:10px }
+#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
+.current-version { font-weight:600 }
+#pastVersions { list-style:none; padding:0; margin:0 }
+#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid color-mix(in srgb, currentColor 22%, transparent); flex-wrap:wrap }
+#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
+#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:inherit }
+#pastVersions a,#allVersions { position:static; height:auto; border:0; margin:0; display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:color-mix(in srgb, currentColor 13%, transparent); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
+#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
+#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
+#allVersions { width:100%; margin-top:4px; cursor:pointer }
+#versions [hidden] { display:none }
+#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
+#pastVersions a:active { opacity:.72 }
+</style>
+</head>
+<body>
+  <main dir="ltr" data-drink="water">
+    <canvas id="cup" tabindex="0" aria-label="Drag to pour"></canvas>
+    <header>
+      <small id="version"></small>
+      <button id="pick" aria-label="Drinks" aria-controls="picker" aria-expanded="false" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+      </button>
+      <button id="refill" aria-label="Refill">
+        <svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-.5 5.5M20 4.5V10h-5.5"/></svg>
+      </button>
+      <button id="motion" aria-label="Tilt" hidden aria-pressed="false">
+        <svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2" transform="rotate(24 12 12)"/><path class="on" d="M2 10q.2-4 4-7M22 14q-.2 4-4 7"/><path class="off" d="m3 3 18 18"/></svg>
+      </button>
+      <button id="sound" aria-label="Sound" aria-pressed="true">
+        <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="on" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="off" d="m16 10 5 5m0-5-5 5"/></svg>
+      </button>
+      <button id="help" aria-label="Help" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.55 2.55 0 1 1 4 2.2q-1.5.8-1.5 2.3m0 3h.01"/></svg>
+      </button>
+    </header>
+    <div id="motionSetup" aria-live="polite" dir="auto" hidden>
+      <button type="button" id="startMotion" aria-describedby="lockTip">Enable motion</button>
+      <span id="lockTip" data-text="lockTip"></span>
+    </div>
+    <p id="notice" role="status" dir="auto"></p>
+  </main>
+  <dialog id="guideBox" aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <label><span data-text="language">Language</span> <select id="language"></select></label>
+    <p id="motionGuide" hidden data-text="motionGuide"></p>
+    <p id="lockGuide" hidden data-text="lockTip"></p>
+    <p data-text="instructions"></p>
+    <p data-text="controls"></p>
+    <p data-text="audioNote"></p>
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+    </footer>
+  </dialog>
+  <dialog id="picker" aria-labelledby="choices">
+    <form method="dialog">
+      <h2 id="choices" data-text="choose">Drinks</h2>
+      <button id="dismiss" aria-label="Close">×</button>
+    </form>
+    <div id="drinks"></div>
+  </dialog>
+<script>
+const RELEASE = 'v008';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "Use the button above to update this installed app.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "water": "Ice water",
+    "beer": "Beer",
+    "cola": "Cola",
+    "coffee": "Hot Americano",
+    "milk": "Bubble milk tea",
+    "choose": "Drinks",
+    "refill": "Refill",
+    "sound": "Sound",
+    "motion": "Tilt",
+    "fallback": "Motion unavailable. Drag to pour.",
+    "motionGuide": "Tap the tilted phone icon at the top to turn motion sensing on or off.",
+    "instructions": "Hold upright, then tilt to sip. Shake gently to stir. Tap the down arrow at the top to switch drinks or ↻ to refill.",
+    "controls": "Drag across the glass or hold an arrow key to pour. Release to stop. Tap to splash.",
+    "audioNote": "Sound starts after a tap. Check mute and volume if silent.",
+    "enable": "Enable motion",
+    "waiting": "Waiting for motion…",
+    "active": "Motion on",
+    "disable": "Turn off motion",
+    "retry": "No signal · Retry",
+    "upright": "Hold your device upright.",
+    "lockTip": "Before pouring, hold the device upright and turn on rotation lock."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "瀏覽器每次開啟都會自動查版，有新版就更新。",
+    "updates": "安裝版保留目前版本。按上方按鈕才會檢查並安裝新版。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "water": "冰塊水",
+    "beer": "啤酒",
+    "cola": "可樂",
+    "coffee": "熱美式",
+    "milk": "珍珠奶茶",
+    "choose": "選飲料",
+    "refill": "補滿",
+    "sound": "音效",
+    "motion": "啟用感應",
+    "fallback": "無法使用動作感應，請拖曳杯身傾倒。",
+    "motionGuide": "點上方傾斜的手機圖示，開啟或關閉動作感應。",
+    "instructions": "先直立拿好，再慢慢傾斜喝一口。輕搖就能攪動飲料。點上方的向下箭頭換飲料，按 ↻ 補滿。",
+    "controls": "拖曳杯身或按住方向鍵就能傾倒，放開就停。輕點杯身讓飲料晃一晃。",
+    "audioNote": "輕點後才會播放音效。如果沒有聲音，請檢查靜音與音量。",
+    "enable": "啟用感應",
+    "waiting": "等待感應中…",
+    "active": "感應已啟用",
+    "disable": "關閉感應",
+    "retry": "感應中斷，點此重試",
+    "upright": "請把裝置直立拿好",
+    "lockTip": "請先直立拿好，在控制中心鎖定直向。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "安装版仅在你按上方按钮时更新。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "water": "冰水",
+    "beer": "啤酒",
+    "cola": "可乐",
+    "coffee": "热美式",
+    "milk": "珍珠奶茶",
+    "choose": "选饮料",
+    "refill": "加满",
+    "sound": "音效",
+    "motion": "启用感应",
+    "fallback": "无法使用动作感应，请拖动杯身倾倒。",
+    "motionGuide": "点上方倾斜的手机图标，开启或关闭动作感应。",
+    "instructions": "先竖直拿好，再慢慢倾斜喝一口。轻摇搅动饮料。点上方的向下箭头换饮料，按 ↻ 加满。",
+    "controls": "拖动杯身或按住方向键倾倒，松开即停。轻点杯身让饮料晃动。",
+    "audioNote": "轻点后才会播放音效。若没有声音，请检查静音和音量。",
+    "enable": "启用感应",
+    "waiting": "等待感应中…",
+    "active": "感应已开启",
+    "disable": "关闭感应",
+    "retry": "未收到感应，点此重试",
+    "upright": "请竖直拿好设备",
+    "lockTip": "请先竖直拿好，在控制中心锁定竖屏。"
+  },
+  "ja": {
+    "name": "日本語",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は上のボタンで更新します。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "water": "氷水",
+    "beer": "ビール",
+    "cola": "コーラ",
+    "coffee": "ホットアメリカーノ",
+    "milk": "タピオカミルクティー",
+    "choose": "飲み物",
+    "refill": "注ぎ足す",
+    "sound": "効果音",
+    "motion": "傾き検出",
+    "fallback": "センサーを使えません。ドラッグして注げます。",
+    "motionGuide": "上部の傾いたスマートフォンのアイコンで、傾き検出をオン・オフできます。",
+    "instructions": "端末を立ててから傾けて一口。軽く振ると混ざります。上部の下向き矢印で飲み物を切り替え、↻ で補充。",
+    "controls": "グラスをドラッグするか矢印キーを押し続けて注ぎ、離すと止まります。タップで揺らせます。",
+    "audioNote": "タップすると音が出ます。聞こえない場合は消音と音量を確認してください。",
+    "enable": "モーションを有効にする",
+    "waiting": "センサーを待機中…",
+    "active": "モーション有効",
+    "disable": "モーションを無効にする",
+    "retry": "信号なし・再試行",
+    "upright": "端末を縦に持ってください",
+    "lockTip": "注ぐ前に端末を縦に持ち、画面の回転をロックしてください。"
+  },
+  "ko": {
+    "name": "한국어",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치한 앱은 위 버튼을 눌러 업데이트하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "water": "얼음물",
+    "beer": "맥주",
+    "cola": "콜라",
+    "coffee": "따뜻한 아메리카노",
+    "milk": "버블 밀크티",
+    "choose": "음료 선택",
+    "refill": "다시 채우기",
+    "sound": "효과음",
+    "motion": "기울기 감지",
+    "fallback": "센서를 사용할 수 없습니다. 드래그해서 따르세요.",
+    "motionGuide": "위쪽 기울어진 휴대폰 아이콘을 눌러 동작 감지를 켜거나 끄세요.",
+    "instructions": "기기를 세운 뒤 기울여 한 모금 마셔 보세요. 가볍게 흔들어 섞으세요. 화면 위쪽의 아래쪽 화살표를 눌러 음료를 바꾸고 ↻ 로 다시 채우세요.",
+    "controls": "잔을 드래그하거나 방향키를 길게 눌러 따르고 놓으면 멈춥니다. 잔을 탭하면 출렁입니다.",
+    "audioNote": "탭하면 소리가 납니다. 들리지 않으면 음소거와 음량을 확인하세요.",
+    "enable": "동작 감지 켜기",
+    "waiting": "감지 대기 중…",
+    "active": "동작 감지 켜짐",
+    "disable": "동작 감지 끄기",
+    "retry": "신호 없음 · 다시 시도",
+    "upright": "기기를 똑바로 세우세요",
+    "lockTip": "따르기 전에 기기를 세로로 들고 화면 회전을 잠그세요."
+  },
+  "es": {
+    "name": "Español",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Usa el botón de arriba para actualizar la aplicación instalada.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "water": "Agua con hielo",
+    "beer": "Cerveza",
+    "cola": "Refresco de cola",
+    "coffee": "Americano caliente",
+    "milk": "Té con leche y perlas",
+    "choose": "Bebidas",
+    "refill": "Rellenar",
+    "sound": "Sonido",
+    "motion": "Inclinación",
+    "fallback": "Sensor no disponible. Arrastra para verter.",
+    "motionGuide": "Toca el icono del móvil inclinado de arriba para activar o desactivar el sensor de movimiento.",
+    "instructions": "Pon el dispositivo vertical y luego inclínalo para beber. Agítalo suavemente. Toca la flecha hacia abajo en la parte superior para cambiar de bebida o ↻ para rellenar.",
+    "controls": "Arrastra el vaso o mantén pulsada una flecha para verter. Suelta para parar. Toca para agitar.",
+    "audioNote": "Toca para iniciar el sonido. Si no se oye, revisa el modo silencio y el volumen.",
+    "enable": "Activar movimiento",
+    "waiting": "Esperando señal…",
+    "active": "Movimiento activo",
+    "disable": "Desactivar movimiento",
+    "retry": "Sin señal · Reintentar",
+    "upright": "Sujeta el dispositivo en vertical",
+    "lockTip": "Antes de verter, pon el dispositivo en vertical y bloquea la rotación."
+  },
+  "pt": {
+    "name": "Português",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Use o botão acima para atualizar o app instalado.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "water": "Água com gelo",
+    "beer": "Cerveja",
+    "cola": "Refrigerante de cola",
+    "coffee": "Americano quente",
+    "milk": "Chá com leite e pérolas",
+    "choose": "Bebidas",
+    "refill": "Encher",
+    "sound": "Som",
+    "motion": "Inclinação",
+    "fallback": "Sensor indisponível. Arraste para servir.",
+    "motionGuide": "Toque no ícone de celular inclinado no topo para ativar ou desativar o sensor de movimento.",
+    "instructions": "Segure na vertical e incline para beber. Agite de leve. Toque na seta para baixo no topo para trocar de bebida ou em ↻ para encher.",
+    "controls": "Arraste no copo ou segure uma tecla de seta para servir. Solte para parar. Toque para agitar.",
+    "audioNote": "O som começa ao tocar. Confira o modo silencioso e o volume se não ouvir.",
+    "enable": "Ativar movimento",
+    "waiting": "Aguardando sinal…",
+    "active": "Movimento ativo",
+    "disable": "Desativar movimento",
+    "retry": "Sem sinal · Tentar de novo",
+    "upright": "Segure o aparelho na vertical",
+    "lockTip": "Antes de servir, segure o aparelho na vertical e bloqueie a rotação."
+  },
+  "fr": {
+    "name": "Français",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Utilisez le bouton ci-dessus pour mettre à jour l’application installée.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "water": "Eau glacée",
+    "beer": "Bière",
+    "cola": "Cola",
+    "coffee": "Americano chaud",
+    "milk": "Thé au lait aux perles",
+    "choose": "Boissons",
+    "refill": "Remplir",
+    "sound": "Son",
+    "motion": "Inclinaison",
+    "fallback": "Capteur indisponible. Faites glisser pour verser.",
+    "motionGuide": "Touchez le téléphone incliné en haut pour activer ou désactiver la détection de mouvement.",
+    "instructions": "Tenez l’appareil à la verticale puis inclinez-le pour boire. Secouez doucement. Touchez la flèche vers le bas en haut de l’écran pour changer de boisson ou ↻ pour remplir.",
+    "controls": "Glissez sur le verre ou maintenez une flèche pour verser. Relâchez pour arrêter. Touchez pour agiter.",
+    "audioNote": "Le son démarre au toucher. Vérifiez le mode silencieux et le volume si nécessaire.",
+    "enable": "Activer le mouvement",
+    "waiting": "En attente du capteur…",
+    "active": "Mouvement activé",
+    "disable": "Désactiver le mouvement",
+    "retry": "Aucun signal · Réessayer",
+    "upright": "Tenez l’appareil droit",
+    "lockTip": "Avant de verser, tenez l’appareil à la verticale et verrouillez la rotation."
+  },
+  "de": {
+    "name": "Deutsch",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Die installierte App wird nur über die Schaltfläche oben aktualisiert.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "water": "Eiswasser",
+    "beer": "Bier",
+    "cola": "Cola",
+    "coffee": "Heißer Americano",
+    "milk": "Milchtee mit Perlen",
+    "choose": "Getränke",
+    "refill": "Auffüllen",
+    "sound": "Ton",
+    "motion": "Neigung",
+    "fallback": "Sensor nicht verfügbar. Zum Ausgießen ziehen.",
+    "motionGuide": "Tippe oben auf das geneigte Handy, um die Bewegungserkennung ein- oder auszuschalten.",
+    "instructions": "Erst aufrecht halten, dann zum Trinken neigen. Sanft schütteln. Zum Wechseln oben auf den Abwärtspfeil tippen, zum Auffüllen auf ↻.",
+    "controls": "Zum Ausgießen über das Glas ziehen oder eine Pfeiltaste halten. Zum Stoppen loslassen. Zum Schwenken tippen.",
+    "audioNote": "Ton startet nach dem Tippen. Bei Stille Lautlosmodus und Lautstärke prüfen.",
+    "enable": "Bewegung aktivieren",
+    "waiting": "Warte auf Sensor…",
+    "active": "Bewegung aktiv",
+    "disable": "Bewegung deaktivieren",
+    "retry": "Kein Signal · Erneut versuchen",
+    "upright": "Gerät aufrecht halten",
+    "lockTip": "Vor dem Ausgießen das Gerät hochkant halten und die Bildschirmdrehung sperren."
+  },
+  "it": {
+    "name": "Italiano",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Usa il pulsante sopra per aggiornare l’app installata.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "water": "Acqua con ghiaccio",
+    "beer": "Birra",
+    "cola": "Cola",
+    "coffee": "Americano caldo",
+    "milk": "Tè al latte con perle",
+    "choose": "Bevande",
+    "refill": "Riempi",
+    "sound": "Audio",
+    "motion": "Inclinazione",
+    "fallback": "Sensore non disponibile. Trascina per versare.",
+    "motionGuide": "Tocca l’icona del telefono inclinato in alto per attivare o disattivare il sensore di movimento.",
+    "instructions": "Tieni il dispositivo verticale, poi inclinalo per bere. Agita piano. Tocca la freccia verso il basso in alto per cambiare bevanda o ↻ per riempire.",
+    "controls": "Trascina sul bicchiere o tieni premuta una freccia per versare. Rilascia per fermarti. Tocca per agitare.",
+    "audioNote": "L’audio parte al tocco. Se non senti nulla, controlla la modalità silenziosa e il volume.",
+    "enable": "Attiva movimento",
+    "waiting": "In attesa del sensore…",
+    "active": "Movimento attivo",
+    "disable": "Disattiva movimento",
+    "retry": "Nessun segnale · Riprova",
+    "upright": "Tieni il dispositivo in verticale",
+    "lockTip": "Prima di versare, tieni il dispositivo in verticale e blocca la rotazione."
+  },
+  "ru": {
+    "name": "Русский",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Обновите установленное приложение кнопкой выше.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "water": "Вода со льдом",
+    "beer": "Пиво",
+    "cola": "Кола",
+    "coffee": "Горячий американо",
+    "milk": "Чай с молоком и шариками",
+    "choose": "Напитки",
+    "refill": "Наполнить",
+    "sound": "Звук",
+    "motion": "Наклон",
+    "fallback": "Датчик недоступен. Проведите по стакану.",
+    "motionGuide": "Нажмите на значок наклонённого телефона вверху, чтобы включить или отключить датчик движения.",
+    "instructions": "Держите устройство вертикально, затем наклоните, чтобы отпить. Слегка встряхните. Нажмите на стрелку вниз вверху экрана для смены напитка или ↻ для наполнения.",
+    "controls": "Ведите пальцем по стакану или удерживайте стрелку, чтобы налить. Отпустите для остановки. Коснитесь, чтобы взболтать.",
+    "audioNote": "Звук включается после касания. Проверьте громкость и беззвучный режим.",
+    "enable": "Включить датчик движения",
+    "waiting": "Ждём сигнал…",
+    "active": "Датчик включён",
+    "disable": "Отключить датчик",
+    "retry": "Нет сигнала · Повторить",
+    "upright": "Держите устройство вертикально",
+    "lockTip": "Перед наливанием удерживайте устройство вертикально и заблокируйте поворот экрана."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı yukarıdaki düğmeyle güncelleyin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "water": "Buzlu su",
+    "beer": "Bira",
+    "cola": "Kola",
+    "coffee": "Sıcak Americano",
+    "milk": "İncili sütlü çay",
+    "choose": "İçecekler",
+    "refill": "Doldur",
+    "sound": "Ses",
+    "motion": "Eğim",
+    "fallback": "Sensör kullanılamıyor. Dökmek için sürükleyin.",
+    "motionGuide": "Hareket algılamayı açmak veya kapatmak için üstteki eğik telefon simgesine dokunun.",
+    "instructions": "Cihazı dik tutup içmek için eğin. Hafifçe sallayın. İçecek değiştirmek için üstteki aşağı oka, doldurmak için ↻ simgesine dokunun.",
+    "controls": "Dökmek için bardakta sürükleyin veya ok tuşunu basılı tutun. Durmak için bırakın. Çalkalamak için dokunun.",
+    "audioNote": "Ses dokununca başlar. Gerekirse sessiz modu ve ses düzeyini kontrol edin.",
+    "enable": "Hareketi etkinleştir",
+    "waiting": "Sensör bekleniyor…",
+    "active": "Hareket etkin",
+    "disable": "Hareketi kapat",
+    "retry": "Sinyal yok · Tekrar dene",
+    "upright": "Cihazı dik tutun",
+    "lockTip": "Dökmeden önce cihazı dik tutun ve ekranı dikey konumda kilitleyin."
+  },
+  "ar": {
+    "name": "العربية",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اضغط على الزر أعلاه.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "water": "ماء مثلج",
+    "beer": "بيرة",
+    "cola": "كولا",
+    "coffee": "أمريكانو ساخن",
+    "milk": "شاي بالحليب واللؤلؤ",
+    "choose": "المشروبات",
+    "refill": "إعادة الملء",
+    "sound": "الصوت",
+    "motion": "الإمالة",
+    "fallback": "المستشعر غير متاح. اسحب للسكب.",
+    "motionGuide": "اضغط على رمز الهاتف المائل في الأعلى لتشغيل استشعار الحركة أو إيقافه.",
+    "instructions": "أمسك الجهاز عموديًا ثم أمله للشرب. رجّه برفق. اضغط على السهم المتجه للأسفل في أعلى الشاشة لتغيير المشروب أو ↻ لإعادة الملء.",
+    "controls": "اسحب على الكوب أو اضغط باستمرار على سهم للسكب. اتركه للتوقف. انقر للتحريك.",
+    "audioNote": "يبدأ الصوت بعد النقر. تحقق من الوضع الصامت ومستوى الصوت إذا لم تسمعه.",
+    "enable": "تفعيل استشعار الحركة",
+    "waiting": "بانتظار المستشعر…",
+    "active": "استشعار الحركة مفعّل",
+    "disable": "إيقاف استشعار الحركة",
+    "retry": "لا إشارة · أعد المحاولة",
+    "upright": "أمسك الجهاز بشكل عمودي",
+    "lockTip": "قبل السكب، أمسك الجهاز عموديًا وفعّل قفل تدوير الشاشة."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को ऊपर के बटन से अपडेट करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "water": "बर्फ़ वाला पानी",
+    "beer": "बीयर",
+    "cola": "कोला",
+    "coffee": "गरम अमेरिकानो",
+    "milk": "बबल मिल्क टी",
+    "choose": "पेय चुनें",
+    "refill": "फिर भरें",
+    "sound": "आवाज़",
+    "motion": "झुकाव",
+    "fallback": "सेंसर उपलब्ध नहीं है। उँडेलने के लिए खींचें।",
+    "motionGuide": "गति का पता लगाने की सुविधा चालू या बंद करने के लिए ऊपर झुके हुए फ़ोन के आइकन पर टैप करें।",
+    "instructions": "डिवाइस सीधा रखें और पीने के लिए झुकाएँ। धीरे से हिलाएँ। पेय बदलने के लिए स्क्रीन के ऊपर नीचे की ओर इशारा करते तीर पर और भरने के लिए ↻ पर टैप करें।",
+    "controls": "गिलास पर खींचें या तीर की कुंजी दबाकर रखें। रोकने के लिए छोड़ें। हिलाने के लिए टैप करें।",
+    "audioNote": "टैप करने पर आवाज़ शुरू होती है। आवाज़ न आए तो साइलेंट मोड और वॉल्यूम जाँचें।",
+    "enable": "गति सेंसर चालू करें",
+    "waiting": "सेंसर की प्रतीक्षा…",
+    "active": "गति सेंसर चालू है",
+    "disable": "गति सेंसर बंद करें",
+    "retry": "सिग्नल नहीं · फिर कोशिश करें",
+    "upright": "डिवाइस को सीधा पकड़ें",
+    "lockTip": "उँडेलने से पहले डिवाइस को सीधा पकड़ें और स्क्रीन का घुमाव लॉक करें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে উপরের বোতাম চাপুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "water": "বরফ জল",
+    "beer": "বিয়ার",
+    "cola": "কোলা",
+    "coffee": "গরম আমেরিকানো",
+    "milk": "বাবল মিল্ক টি",
+    "choose": "পানীয়",
+    "refill": "আবার ভরুন",
+    "sound": "শব্দ",
+    "motion": "কাত করুন",
+    "fallback": "সেন্সর নেই। ঢালতে টেনে নিন।",
+    "motionGuide": "মোশন সেন্সর চালু বা বন্ধ করতে উপরের কাত করা ফোনের আইকনে চাপুন।",
+    "instructions": "ডিভাইস সোজা ধরে তারপর কাত করে চুমুক দিন। আলতো ঝাঁকান। পানীয় বদলাতে স্ক্রিনের উপরের নিম্নমুখী তীরে বা ভরতে ↻ চাপুন।",
+    "controls": "ঢালতে গ্লাসে টানুন বা তীর চিহ্নের বোতাম ধরে রাখুন। থামাতে ছেড়ে দিন। নাড়াতে ট্যাপ করুন।",
+    "audioNote": "ট্যাপ করলে শব্দ শুরু হয়। না শুনলে সাইলেন্ট মোড ও ভলিউম দেখুন।",
+    "enable": "গতি সেন্সর চালু করুন",
+    "waiting": "সেন্সরের অপেক্ষা…",
+    "active": "গতি সেন্সর চালু",
+    "disable": "গতি সেন্সর বন্ধ করুন",
+    "retry": "সংকেত নেই · আবার চেষ্টা করুন",
+    "upright": "ডিভাইসটি সোজা করে ধরুন",
+    "lockTip": "ঢালার আগে ডিভাইসটি সোজা করে ধরে স্ক্রিন ঘোরানো বন্ধ করুন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Perbarui aplikasi terinstal dengan tombol di atas.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "water": "Air es",
+    "beer": "Bir",
+    "cola": "Kola",
+    "coffee": "Americano panas",
+    "milk": "Teh susu boba",
+    "choose": "Minuman",
+    "refill": "Isi ulang",
+    "sound": "Suara",
+    "motion": "Kemiringan",
+    "fallback": "Sensor tidak tersedia. Seret untuk menuang.",
+    "motionGuide": "Ketuk ikon ponsel miring di atas untuk menyalakan atau mematikan sensor gerak.",
+    "instructions": "Pegang perangkat tegak lalu miringkan untuk minum. Kocok perlahan. Ketuk panah bawah di bagian atas layar untuk mengganti minuman atau ↻ untuk mengisi.",
+    "controls": "Seret pada gelas atau tahan tombol panah untuk menuang. Lepaskan untuk berhenti. Ketuk untuk mengaduk.",
+    "audioNote": "Suara dimulai setelah diketuk. Periksa mode senyap dan volume jika tidak terdengar.",
+    "enable": "Aktifkan gerakan",
+    "waiting": "Menunggu sensor…",
+    "active": "Gerakan aktif",
+    "disable": "Matikan gerakan",
+    "retry": "Tanpa sinyal · Coba lagi",
+    "upright": "Pegang perangkat dengan tegak",
+    "lockTip": "Sebelum menuang, pegang perangkat dengan tegak dan kunci rotasi layar."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Dùng nút phía trên để cập nhật ứng dụng đã cài.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "water": "Nước đá",
+    "beer": "Bia",
+    "cola": "Cola",
+    "coffee": "Americano nóng",
+    "milk": "Trà sữa trân châu",
+    "choose": "Đồ uống",
+    "refill": "Rót đầy",
+    "sound": "Âm thanh",
+    "motion": "Cảm biến",
+    "fallback": "Không có cảm biến. Kéo để rót.",
+    "motionGuide": "Chạm vào biểu tượng điện thoại nghiêng ở trên để bật hoặc tắt cảm biến chuyển động.",
+    "instructions": "Giữ máy thẳng đứng rồi nghiêng để uống. Lắc nhẹ để khuấy. Chạm vào mũi tên xuống ở đầu màn hình để đổi đồ uống hoặc ↻ để rót đầy.",
+    "controls": "Kéo trên ly hoặc giữ phím mũi tên để rót. Thả ra để dừng. Chạm để lắc.",
+    "audioNote": "Âm thanh bắt đầu sau khi chạm. Kiểm tra chế độ im lặng và âm lượng nếu không nghe thấy.",
+    "enable": "Bật cảm biến chuyển động",
+    "waiting": "Đang chờ cảm biến…",
+    "active": "Đã bật cảm biến",
+    "disable": "Tắt cảm biến",
+    "retry": "Không có tín hiệu · Thử lại",
+    "upright": "Giữ thiết bị thẳng đứng",
+    "lockTip": "Trước khi rót, hãy giữ thiết bị thẳng đứng và khóa xoay màn hình."
+  },
+  "th": {
+    "name": "ไทย",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "กดปุ่มด้านบนเพื่ออัปเดตแอปที่ติดตั้ง",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "water": "น้ำใส่น้ำแข็ง",
+    "beer": "เบียร์",
+    "cola": "โคล่า",
+    "coffee": "อเมริกาโนร้อน",
+    "milk": "ชานมไข่มุก",
+    "choose": "เครื่องดื่ม",
+    "refill": "เติม",
+    "sound": "เสียง",
+    "motion": "เอียงเครื่อง",
+    "fallback": "ใช้เซ็นเซอร์ไม่ได้ ลากเพื่อเท",
+    "motionGuide": "แตะไอคอนโทรศัพท์เอียงด้านบนเพื่อเปิดหรือปิดการตรวจจับการเคลื่อนไหว",
+    "instructions": "ถือเครื่องตั้งตรงแล้วเอียงเพื่อดื่ม เขย่าเบา ๆ เพื่อคน แตะลูกศรลงด้านบนเพื่อเปลี่ยนเครื่องดื่มหรือ ↻ เพื่อเติม",
+    "controls": "ลากบนแก้วหรือกดปุ่มลูกศรค้างไว้เพื่อเท ปล่อยเพื่อหยุด แตะเพื่อเขย่า",
+    "audioNote": "เสียงเริ่มเมื่อแตะ หากไม่ได้ยินให้ตรวจสอบโหมดปิดเสียงและระดับเสียง",
+    "enable": "เปิดการตรวจจับการเคลื่อนไหว",
+    "waiting": "กำลังรอสัญญาณ…",
+    "active": "เปิดเซ็นเซอร์แล้ว",
+    "disable": "ปิดเซ็นเซอร์",
+    "retry": "ไม่มีสัญญาณ · ลองอีกครั้ง",
+    "upright": "ถืออุปกรณ์ให้ตั้งตรง",
+    "lockTip": "ก่อนเท ให้ถืออุปกรณ์ในแนวตั้งแล้วล็อกการหมุนหน้าจอ"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+
+// Version history in Help.
+for (const [code, labels] of Object.entries({
+  "en": {
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry."
+  },
+  "zh-TW": {
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。"
+  },
+  "zh-CN": {
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。"
+  },
+  "ja": {
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。"
+  },
+  "ko": {
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요."
+  },
+  "es": {
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial."
+  },
+  "pt": {
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente."
+  },
+  "fr": {
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique."
+  },
+  "de": {
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut."
+  },
+  "it": {
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia."
+  },
+  "ru": {
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий."
+  },
+  "tr": {
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın."
+  },
+  "ar": {
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا."
+  },
+  "hi": {
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।"
+  },
+  "bn": {
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।"
+  },
+  "id": {
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi."
+  },
+  "vi": {
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản."
+  },
+  "th": {
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง"
+  }
+})) Object.assign(messages[code],labels);
+</script>
+<script>
+// Generated by tools/home.mjs from tools/directory-names.json.
+const homeNames = {
+  "en": "Drinking Glass",
+  "zh-TW": "飲料杯",
+  "zh-CN": "饮料杯",
+  "ja": "飲み物のグラス",
+  "ko": "음료 잔",
+  "es": "Vaso para bebidas",
+  "pt": "Copo de bebidas",
+  "fr": "Verre à boire",
+  "de": "Trinkglas",
+  "it": "Bicchiere",
+  "ru": "Стакан для напитков",
+  "tr": "İçecek bardağı",
+  "ar": "كوب مشروبات",
+  "hi": "पेय का गिलास",
+  "bn": "পানীয়ের গ্লাস",
+  "id": "Gelas minum",
+  "vi": "Ly nước",
+  "th": "แก้วเครื่องดื่ม"
+};
+
+function updateInstallName(code) {
+  const name = homeNames[code];
+  document.title = name;
+  for (const meta of document.querySelectorAll('meta[name="apple-mobile-web-app-title"],meta[name="application-name"]')) {
+    meta.content = name;
+  }
+  const link = document.getElementById('installManifest');
+  if (!link || location.protocol === 'file:') return;
+  const url = code === 'en' ? './manifest.webmanifest' : './manifest-' + code + '.webmanifest';
+  if (link.getAttribute('href') !== url) link.setAttribute('href', url);
+}
+</script>
+<script>
+'use strict';
+
+// Coordinates are measured in glass widths, with y increasing down the screen.
+const Liquid = (() => {
+  const clamp = (v,lo,hi) => Math.min(hi, Math.max(lo,v));
+  const full = .795;
+  function create() {
+    return {amount:full, filling:false, angle:0, speed:0, wave:.012, phase:0,
+            flow:0, stir:0, foam:0, time:0};
+  }
+
+  // Area below a line through a rectangle = tail of a sum of two uniform
+  // distributions. Invert the triangle / trapezoid pieces without sampling.
+  function plane(h, angle, amount) {
+    const x = Math.sin(angle), y = Math.cos(angle);
+    const a = Math.abs(x), b = h*Math.abs(y);
+    const long = Math.max(a,b), short = Math.min(a,b);
+    const f = Math.min(amount,1-amount);
+    const depth = 2*f*long < short ? Math.sqrt(2*f*long*short) : f*long+short/2;
+    const d = (x+y*h)/2 + Math.sign(.5-amount)*((a+b)/2-depth);
+    return {x,y,d};
+  }
+
+  function step(s,dt,h,target,shake=0) {
+    // Integrate a damped angular spring in bounded substeps at all frame rates.
+    let remaining = Math.min(.08,dt);
+    while (remaining>0) {
+      const t = Math.min(1/120,remaining);
+      remaining -= t;
+      s.time += t;
+      s.speed += ((target-s.angle)*120 - 13*s.speed)*t;
+      s.angle = clamp(s.angle + s.speed*t,-2.82,2.82);
+      s.stir = Math.max(shake, s.stir*Math.exp(-3.2*t));
+      s.phase += t*(5.8+2*s.stir);
+      const disturbance = Math.abs(s.speed)*.035 + s.stir*.42 + (s.filling?.22:0);
+      s.wave = Math.min(.095, s.wave*Math.exp(-2.4*t) + t*disturbance);
+      s.foam = Math.min(1,s.foam*Math.exp(-.32*t)+t*s.stir*1.4);
+      s.flow = 0;
+      if (s.filling) {
+        s.amount = Math.min(full,s.amount+t*.52);
+        if (s.amount>=full) s.filling=false;
+      } else if (s.amount>0) {
+        const p = plane(h,s.angle,s.amount);
+        // Hydrostatic head above the lower lip. Waving alone never drains a cup.
+        const spill = Math.max(0,Math.max(0,p.x)-p.d);
+        s.flow = Math.min(.76,1.12*Math.sqrt(spill)*Math.min(1,spill*22));
+        s.amount = Math.max(0,s.amount-s.flow*t);
+        if (s.amount<.0001) s.amount=0;
+      }
+    }
+  }
+
+  // Some tablets use landscape as zero. Remember their primary portrait
+  // angle across changes so the liquid never follows a browser rotation.
+  function orientation(angle,type,portrait) {
+    const a=(angle+360)%360;
+    if(portrait===undefined||type?.startsWith('portrait')){
+      const nativeLandscape=type && (type.startsWith('landscape')===(a%180===0));
+      portrait=0;
+      if(nativeLandscape){
+        portrait=type==='portrait-primary'?a:type==='portrait-secondary'?(a+180)%360:90;
+      }
+    }
+    return {portrait,turn:(a-portrait+360)%360};
+  }
+
+  // Undo the CSS counter-rotation for touch gestures (+y down).
+  function toCup(x,y,turn){
+    if(turn===90)return {x:-y,y:x};
+    if(turn===180)return {x:-x,y:-y};
+    if(turn===270)return {x:y,y:-x};
+    return {x,y};
+  }
+
+  // DeviceMotion reports acceleration along hardware axes. Infer the sign
+  // while upright because browsers differ in accelerometer polarity.
+  function sampleMotion(state,event,portrait,now) {
+    const valid=v=>v && [v.x,v.y,v.z].every(Number.isFinite);
+    const raw=event.accelerationIncludingGravity;
+    if(!valid(raw))return;
+    const a=valid(event.acceleration)?event.acceleration:null;
+    const X=raw.x-(a?.x??0),Y=raw.y-(a?.y??0),Z=raw.z-(a?.z??0);
+    const size=Math.hypot(X,Y,Z);
+    if(size<2||size>24)return;
+    const angle=portrait*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
+    const x=X*c-Y*s,y=Y*c+X*s;
+    if(!state.sign){
+      if(Math.abs(y)<.86*size||size<7||size>13)return {upright:false};
+      state.sign=Math.sign(y);
+    }
+    const scale=state.sign/size;
+    const next={x:-x*scale,y:y*scale,z:Z*scale};
+    const elapsed=now-state.last;
+    const k=state.g&&elapsed<400?1-Math.exp(-Math.max(1,elapsed)/65):1;
+    const g=state.g??next;
+    for(const axis of ['x','y','z'])g[axis]+=(next[axis]-g[axis])*k;
+    state.g=g;state.last=now;
+    const shake=a?clamp((Math.hypot(a.x,a.y,a.z)-1.1)/9,0,1):0;
+    return {g,shake};
+  }
+
+  function gravity(beta,gamma,rotation) {
+    const r = Math.PI/180, b=beta*r, g=gamma*r, a=rotation*r;
+    const x = Math.cos(b)*Math.sin(g), y=Math.sin(b);
+    return {x:x*Math.cos(a)+y*Math.sin(a), y:y*Math.cos(a)-x*Math.sin(a), z:Math.cos(b)*Math.cos(g)};
+  }
+
+  // A device resting flat at startup should not immediately empty. Arm a sip
+  // by holding it upright first. Forward pitch is mapped to a visible side pour.
+  function tilt(input,g) {
+    if (g.y>.69) input.armed=true;
+    if (!input.armed) return 0;
+    if (Math.abs(g.x)>Math.max(.055,.4*Math.abs(g.z))) input.side = Math.sign(g.x);
+    const side = input.side || 1;
+    const roll = Math.atan2(Math.abs(g.x)<.025 ? 0 : Math.abs(g.x),Math.max(.05,g.y));
+    // Pitch toward the mouth should start pouring at a similar angle to side tilt.
+    const pitch = Math.atan2(Math.abs(g.z),Math.max(0,g.y));
+    const sip = clamp(Math.max(pitch-.06,(.65-g.y)*2.57),0,2.6);
+    if (g.y<0) return side*Math.max(sip,Math.PI/2);
+    return side*Math.max(roll, sip);
+  }
+  return {clamp, full, create, plane, step, orientation, toCup, sampleMotion, gravity, tilt};
+})();
+if (typeof module !== 'undefined') module.exports = Liquid;
+</script>
+<script>
+'use strict';
+
+// Optics are painted in local glass coordinates. Cache the intricate stationary
+// glass, droplets and ice facets at display resolution, animate only their poses.
+const Glass = (() => {
+  const {clamp} = Liquid;
+  const tau = Math.PI*2;
+  const colors = {
+    water:['#e7fcff','#c9f2fa','#95d9eb','#65bbc9','#247e9b','#ecffff'],
+    beer:['#fff7bd','#ffd24b','#e98b06','#bc4b05','#862a02','#fff8df'],
+    cola:['#ab4819','#592012','#300e0c','#18090a','#080606','#e3ab74'],
+    coffee:['#8a431f','#52210c','#2f1006','#1d0b06','#0f0404','#cb8a51'],
+    milk:['#f8dbad','#eec799','#d59d6c','#b57950','#975638','#ffedcb']
+  };
+  function random(seed) {
+    return () => ((seed = Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  }
+  function surface(w,h) {
+    const c=document.createElement('canvas');
+    c.width=Math.ceil(w); c.height=Math.ceil(h);
+    return c.getContext('2d');
+  }
+  function gradient(g,stops) {
+    stops.forEach((v,i)=>Array.isArray(v)?g.addColorStop(...v):g.addColorStop(i/(stops.length-1),v));
+    return g;
+  }
+  const linear=(c,x,y,u,v,...stops)=>gradient(c.createLinearGradient(x,y,u,v),stops);
+  const spot=(c,x,y,r,...stops)=>gradient(c.createRadialGradient(x,y,0,x,y,r),stops);
+  function paint(c,fill,stroke,width=1) {
+    if(fill){c.fillStyle=fill;c.fill()}
+    if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}
+  }
+  function oval(c,x,y,rx,ry,fill,stroke,width=1,angle=0) {
+    c.beginPath(); c.ellipse(x,y,rx,ry,angle,0,tau);
+    paint(c,fill,stroke,width);
+  }
+  function polygon(c,points,fill,ink,w=1,r=0) {
+    c.beginPath();
+    const last=points[points.length-1];
+    c.moveTo((last[0]+points[0][0])/2,(last[1]+points[0][1])/2);
+    points.forEach(([x,y],i)=>{
+      const b=points[(i+1)%points.length];
+      if (r) c.arcTo(x,y,...b,r); else c.lineTo(x,y);
+    });
+    c.closePath();paint(c,fill,ink,w);
+  }
+  function bubble(c,x,y,r) {
+    oval(c,x,y,r,r,linear(c,x,y-r,x,y+r,'#13445a42','#ffffff08','#ffffffb0'),'#ffffff84',.55);
+    oval(c,x-r*.26,y-r*.48,.37*r,.19*r,'#fff',null,0,-.48);
+  }
+
+  function ice(seed) {
+    const rand=random(seed),c=surface(400,400);
+    c.scale(2,2);c.translate(100,100);
+    const a=[-78,-46],b=[26+rand()*12,-78],d=[78,-40],e=[70,51],
+      f=[-27,78],g=[-74,51],m=[-30+rand()*14,-12],outline=[a,b,d,e,f,g];
+    const white='#ffffffeb', tint='#367d9557',clear='#ffffff00';
+    polygon(c,outline,linear(c,-48,-75,44,71,'#ffffffeb','#e0ffff88','#89c4d194','#edffffbd'),white,2,16);
+    c.save();c.clip();
+    polygon(c,[a,b,d,m],linear(c,-20,-67,6,-19,'#ffffffeb','#bce1e3ba','#ffffffc9'),white,2,11);
+    polygon(c,[a,m,f,g],linear(c,-75,2,-23,12,'#86b2c585','#ffffffc9','#6fa1b2c9','#dbffffbc'),white,1,10);
+    polygon(c,[d,e,f,m],linear(c,0,-25,23,70,'#599bab93','#f9ffff83','#7eb9cf96','#e8fffff5'),white,2,13);
+    // Refracted, irregular bands behind each bevel.
+    for(const face of [[a,b,d,m],[a,m,f,g],[m,d,e,f]]){
+      const mid=face.reduce((v,p)=>[v[0]+p[0]/4,v[1]+p[1]/4],[0,0]);
+      for(let i=0;i<4;i++) {
+        const edge=face[i],next=face[(i+1)%4];
+        const point=(k,z)=>edge.map((v,j)=>v+(next[j]-v)*k+(mid[j]-v)*z);
+        for(let k=0;k<16;k++){
+          const t=rand()*.92,z=.04+rand()*.3;
+          polygon(c,[point(t,.02),point(t+rand()*.38,.05),point(t+.03,z),point(t-.09,z*.6)],
+            rand()<.55?'#ffffff62':'#23617a26',null,0,1);
+        }
+        polygon(c,[edge,next,point(.84,.14),point(.43,.08),point(.06,.21)],'#ffffff5e',null,0,4);
+      }
+    }
+    for(let i=0;i<34;i++){
+      const x=rand()*135-70,y=rand()*128-65,r=rand()*25+6;
+      oval(c,x,y,r,r,spot(c,x,y,r,rand()>.5?'#ffffff7c':'#5496b42c',clear));
+    }
+    for(let i=0;i<10;i++){
+      const x=rand()*125-63,y=rand()*128-64;
+      c.beginPath();c.moveTo(x,y);
+      for(let j=1;j<6;j++)c.lineTo(x+j*4+rand()*7,y-j*6+rand()*8);
+      paint(c,null,'#ffffff90',rand()*1.5);
+      for(let j=0;j<32;j++) {
+        const xx=x+(rand()-.5)*32,yy=y+(rand()-.5)*23;
+        if (j%12===0)bubble(c,xx,yy,rand()*2.6+.7);
+        else oval(c,xx,yy,rand()*1.4,rand()*1.1,'#ffffffa8');
+      }
+    }
+    // The edges facing the window catch a nearly white reflection.
+    for(const [p,q] of [[a,m],[m,d],[m,f],[a,b],[d,e],[g,f]]){
+      const [x,y]=p,[u,v]=q;
+      c.beginPath();c.moveTo(x,y);c.quadraticCurveTo((x+u)/2+4,(y+v)/2-1,u,v);
+      paint(c,null,linear(c,x,y,u,v,clear,white,'#ffffff7c',white,clear),3.6);
+    }
+    c.restore();
+    polygon(c,outline,null,linear(c,-20,-72,20,74,white,tint,white,'#579aada1'),2,16);
+    return c.canvas;
+  }
+
+  function drop(c,x,y,r) {
+    const k=1+r*.024;
+    oval(c,x+.32*r,y+.6*r,r*1.22,r*k,spot(c,x,y+r*.35,r*1.5,'#1238405c','#18384200'));
+    oval(c,x,y,r,r*k,linear(c,x,y-r,x,y+r,'#0e314d70','#ffffff08','#efffff8a'),'#ffffff5c',.5);
+    oval(c,x-.3*r,y-.52*r,r*.36,r*.18,'#ffffffec',null,0,-.55);
+    oval(c,x+.28*r,y+.6*r,r*.41,r*.16,'#ffffffa6',null,0,-.46);
+  }
+  function vessel(c,h) {
+    c.beginPath(); c.moveTo(-4,0);
+    const rim=-17*Math.min(1,h/612);
+    c.bezierCurveTo(-4,rim,404,rim,404,0);
+    c.lineTo(397,h-26); c.quadraticCurveTo(397,h-4,366,h);
+    c.bezierCurveTo(274,h+11,126,h+11,34,h);
+    c.quadraticCurveTo(3,h-4,3,h-26);c.closePath();
+  }
+  function glassLayers(h,scale,kind,thickness) {
+    const rand=random(612),cold=kind!=='coffee';
+    const wall=surface(452*scale,(h+88)*scale);
+    wall.scale(scale,scale);wall.translate(26,30);
+    const c=wall;
+    const shine=linear(c,0,0,400,0,[0,'#50757dad'],[.012,'#f7ffffcd'],[.025,'#63777d7c'],
+      [.034,'#ffffffa0'],[.08,'#ffffff22'],[.11,'#ffffff66'],[.18,'#ffffff12'],
+      [.30,'#ffffff00'],[.71,'#ffffff00'],[.85,'#52606516'],[.9,'#ffffff2b'],
+      [.95,'#ffffff04'],[.97,'#36535c61'],[.983,'#ffffff86'],[1,'#183439ba']);
+    const silver=linear(c,0,0,400,0,'#46606a','#e9ffff','#92adb2','#ffffff','#8ea5a7','#f9ffff','#52656a');
+    // Thick, polished foot.
+    c.save();c.translate(0,h);c.scale(1,thickness);c.translate(0,-h);
+    c.beginPath();c.moveTo(4,h-25/thickness);c.quadraticCurveTo(3,h+16,28,h+20);
+    c.bezierCurveTo(88,h+31,312,h+31,372,h+20);c.quadraticCurveTo(397,h+16,396,h-25/thickness);
+    c.lineTo(390,h-25/thickness);c.quadraticCurveTo(388,h-2,345,h-1);c.lineTo(55,h-1);c.quadraticCurveTo(12,h-2,10,h-25/thickness);
+    c.closePath();paint(c,linear(c,0,h-15,0,h+28,'#49636855','#ffffff60','#6a8888cc','#f8ffffdb','#50656bd4'),silver,3);
+    for (let i=0;i<4;i++) oval(c,200,h+5+i*4,191-i*5,11-i,null,i%2?'#ffffffbc':'#39596142',1.8);
+    c.restore();
+    vessel(c,h);paint(c,shine,silver,2);
+    c.save();c.clip();
+    for (const [x,w,y,len] of [[17,3,12,.76],[30,6,52,.44],[39,1,48,.51],[370,3,14,.9],[362,1,110,.38]]) {
+      c.fillStyle=linear(c,x,y,x,y+h*len,'#ffffff05','#ffffff98','#ffffff61','#ffffff00');
+      c.fillRect(x,y,w,h*len);
+    }
+    if (cold) {
+      for(let i=0;i<h*.36;i++) {
+        const x=rand()*398,y=rand()*h;
+        if(y<.16*h || Math.abs(x-200)<115 && rand()>.22)continue;
+        drop(c,x,y,.7+Math.pow(rand(),4)*5);
+      }
+    } else {
+      c.fillStyle=linear(c,0,0,0,h*.24,'#ffffff00','#ffffff6a','#ffffff00');
+      c.fillRect(0,0,400,h*.24);
+    }
+    c.restore();
+    // Elliptical mouth. Keep the inside clear so the stream meets the lip.
+    c.scale(1,thickness);
+    oval(c,200,0,205,14,null,'#29424988',2.2);
+    oval(c,200,1,203,14,null,silver,5.5);
+    oval(c,200,-1,204,14,null,'#ffffffea',1.8);
+    oval(c,200,3,199,12,null,'#657f8277',1);
+    oval(c,200,2,201,13,null,'#ffffffc7',1.7);
+    return c.canvas;
+  }
+  function contents(kind,h) {
+    const pearl=kind==='milk';
+    const rand=random(48),items=[];
+    const rows=Math.min(5,Math.max(2,Math.ceil(h/145)));
+    const n=pearl?rows*10:kind==='water'?6:kind==='cola'?4:0;
+    for(let i=0;i<n;i++){
+      const radius=pearl?Math.min(h*.059,14+rand()*5):Math.min(h*.13,[55,49,58,51,48,44][i]);
+      items.push({r:radius,x:pearl?31+i%10*37+rand()*11:[85,212,322,136,269,64][i],
+        y:pearl?h-radius*(1.35+2.2*Math.floor(i/10)):h*.205+radius*[.66,.53,.68,2.46,2.36,4.2][i],
+        a:rand()*2-1, vx:0,vy:0, spin:0,depth:pearl?0:[.75,.58,.66,1.38,1.68,2.04][i]});
+    }
+    return items;
+  }
+
+  function move(items,kind,h,p,s,dt) {
+    const pearl=kind==='milk';
+    let impact=0;
+    for(let t=dt;t>0;t-=1/90) {
+      const step=Math.min(t,1/90);
+      for(const [i,b] of items.entries()){
+        if(b.leaving)continue;
+        const depth=b.x*p.x+b.y*p.y-p.d;
+        const gravity=pearl?1600:clamp((b.depth*b.r-depth)*52,-2400,2500);
+        const swirl=Math.sin(i*8+s.phase)*s.stir*2700;
+        const drag=Math.exp(-step*(pearl?2.7:3.8));
+        b.vx=(b.vx+step*(gravity*p.x+swirl+s.speed*110))*drag;
+        b.vy=(b.vy+step*(gravity*p.y+swirl*.65))*drag;
+        b.x+=b.vx*step;b.y+=b.vy*step;
+        b.spin=b.spin*drag+step*(b.vx*.023+s.speed*1.6);
+        b.a+=step*b.spin;
+      }
+      for(let pass=0;pass<3;pass++) for(const [i,b] of items.entries()){
+        if(b.leaving)continue;
+        for(let j=0;j<i;j++){
+          if(items[j].leaving)continue;
+          const a=items[j],x=b.x-a.x,y=b.y-a.y,limit=(b.r+a.r)*(pearl?.99:1.01);
+          const d2=x*x+y*y;
+          if(d2>=limit*limit)continue;
+          const d=Math.sqrt(d2)||.01, nx=x/d,ny=y/d;
+          const overlap=(limit-d)*.5;
+          b.x+=nx*overlap;b.y+=ny*overlap;a.x-=nx*overlap;a.y-=ny*overlap;
+          const impulse=Math.max(0,(a.vx-b.vx)*nx+(a.vy-b.vy)*ny)*.64;
+          impact=Math.max(impact,impulse);
+          b.vx+=nx*impulse;b.vy+=ny*impulse;a.vx-=nx*impulse;a.vy-=ny*impulse;
+          b.spin+=ny*impulse*.001;
+        }
+        for(const [axis,v,size] of [['x','vx',400],['y','vy',h]]){
+          const bound=clamp(b[axis],b.r+4,size-b.r-4);
+          if(bound!==b[axis]){
+            impact=Math.max(impact,Math.abs(b[v]));
+            b[axis]=bound;b[v]*=-.34;
+          }
+        }
+      }
+    }
+    // Once the drink runs out, the last solids follow the stream out of the lip.
+    for(const b of items) {
+      if(s.amount===0 && !s.filling && !b.leaving)b.leaving=Math.sign(p.x)||1;
+      if(!b.leaving)continue;
+      const lip=200+180*b.leaving;
+      b.x+=(lip-b.x)*Math.min(1,dt*10);
+      b.y-=Math.max(450,h*1.8)*dt;
+    }
+    for(let i=items.length-1;i>=0;i--)if(items[i].y < -items[i].r*2)items.splice(i,1);
+    return pearl?0:impact;
+  }
+
+  function drawItems(c,items,kind,s,sprites,p) {
+    for(const [i,b] of items.entries()) {
+      const {x,y,r,a}=b;
+      if(kind==='milk'){
+        const depth=x*p.x+y*p.y-p.d;
+        const inTea=clamp(depth/150,0,1);
+        oval(c,x+r*.15,y+r*.28,r*1.2,r*1.1,'#41130650');
+        oval(c,x,y,r,r,spot(c,x-r*.27,y-r*.38,r*1.4,'#754635','#390f0c','#190807','#472113'),'#f7c99d70',.9);
+        oval(c,x-r*.38,y-r*.51,r*.29,r*.105,'#fff6e7a0',null,0,-.56);
+        oval(c,x,y,r,r,'rgba(225,170,114,'+inTea*(.08+i%5*.05)+')');
+      } else {
+        c.save(); c.translate(x,y);c.rotate(a+s.wave*Math.sin(s.phase+i));
+        c.globalAlpha=kind==='cola'?.54:.94;
+        const size=r*2.68;
+        c.drawImage(sprites[i],-size/2,-size/2,size,size);
+        c.restore();
+      }
+    }
+  }
+
+  function optics(h,kind,scale) {
+    const c=surface(406*scale,(h+14)*scale);
+    c.scale(scale,scale);
+    const [light,top,mid,base,dark]=colors[kind];
+    const rand=random(15);
+    c.fillStyle=linear(c,0,0,75,h,light,top,mid,mid,base);
+    c.fillRect(0,0,406,h+14);
+    c.fillStyle=linear(c,0,0,400,0,[0,dark+'cd'],[.06,base+'a3'],[.26,light+'47'],
+      [.64,light+'09'],[.84,base+'7c'],[.97,dark+'a4'],[1,light+'e0']);
+    c.fillRect(0,0,406,h+14);
+    c.save();c.globalCompositeOperation='screen';
+    if(kind==='water'){
+      c.fillStyle=spot(c,125,h*.42,h*.58,'#ebffff9e','#ffffff00');
+      c.fillRect(0,0,406,h);
+      for(let i=0;i<22;i++){
+        const x=rand()*520,y=h*.14,w=rand()*65;
+        polygon(c,[[x,y],[x+w,y],[x-95+w,h],[x-230,h]],linear(c,0,y,0,h,'#fff0','#ffffff17','#fff0'));
+      }
+    }
+    // Luminous caustics near the bottom of the glass.
+    for(let i=0;i<32;i++){
+      const x=rand()*400,y=h-Math.pow(rand(),3)*h*.28;
+      c.beginPath();c.moveTo(x-82,y-5);c.bezierCurveTo(x-20,y-22,x+32,y+15,x+86,y-3);
+      paint(c,null,linear(c,x-82,0,x+86,0,'#fff0',light+(kind==='water'?'53':'25'),'#fff0'),rand()*5);
+    }
+    c.restore();
+    return c.canvas;
+  }
+
+  function foamStrip(kind) {
+    const c=surface(1200,200),rand=random(822);
+    const milk=kind==='beer',cream=colors[kind][5];
+    const height=milk?64:kind==='coffee'?14:5;
+    c.translate(600,110);
+    for(let x=-600;x<600;x++){
+      const size=height*(1+.08*Math.sin(.08*x)+.065*Math.cos(.16*x)+.07*rand());
+      c.fillStyle=linear(c,0,-size,0,6,'#ffffff',cream,cream,colors[kind][1]+'bc');
+      c.fillRect(x,-size,1,size+6);
+    }
+    for(let i=0;i<(milk?3900:1800);i++){
+      const x=rand()*1200-600,y=8-rand()*(height+8),r=.5+Math.pow(rand(),3)*3.6;
+      oval(c,x,y,r,r,i%3?'#ffffff50':'#98431726','#fff8dd77',.5);
+    }
+    return c.canvas;
+  }
+  function stream(c,start,end,width,palette,clock) {
+    const [x,y]=start,[u,v]=end;
+    const bend=Math.sin(clock*17)*2;
+    const fill=linear(c,x-width,y,x+width,y,palette[3]+'b8',palette[1],palette[0],palette[2]+'cb');
+    c.beginPath(); c.moveTo(x-width,y);
+    c.quadraticCurveTo((x+u)*.5-width*.69+bend,(y+v)*.5,u-width*.7,v);
+    c.lineTo(u+width*.7,v);
+    c.quadraticCurveTo((x+u)*.5+width*.69+bend,(y+v)*.5,x+width,y);
+    c.closePath();paint(c,fill,'#ffffffa8',1.2);
+    for(let i=0;i<12;i++){
+      const k=(i*.23+clock*1.4)%1;
+      oval(c,x+(u-x)*k+Math.sin(i)*width*.4,y+(v-y)*k,1.4,4,'#ffffff8c');
+    }
+  }
+  function create(canvas) {
+    const c=canvas.getContext('2d'), sprites=Array.from({length:6},(_,i)=>ice(i+29));
+    let h,scale,wall,drink,head,kind,items,margin;
+    const rand=random(904);
+    const beads=Array.from({length:175},()=>[rand(),rand(),rand(),rand()]);
+    function resize(type) {
+      const width=canvas.clientWidth, height=canvas.clientHeight;
+      const pixel=Math.min(devicePixelRatio||1,2,1700/Math.max(width,height));
+      canvas.width=Math.max(1,Math.round(width*pixel));canvas.height=Math.max(1,Math.round(height*pixel));
+      scale=canvas.width/440;
+      const previous=h;
+      const thickness=Math.min(1,canvas.height/scale/690);
+      margin=30*thickness;
+      h=Math.max(88,canvas.height/scale-78*thickness);
+      if(kind!==type || !items || Math.abs(h-previous)>100){
+        const empty=kind===type && items?.length===0;
+        items=empty?[]:contents(type,h);
+      }
+      else for(const b of items)b.y*=h/previous;
+      kind=type;
+      wall=glassLayers(h,scale,kind,thickness);
+      drink=optics(h,kind,scale);
+      head=kind==='water'?null:foamStrip(kind);
+    }
+
+    function render(s,dt) {
+      const p=Liquid.plane(h/400,s.angle,s.amount);
+      p.d*=400;
+      if(s.filling && (!items.length||items.some(b=>b.leaving))){
+        items=contents(kind,h);
+        for(const b of items)b.y=Math.max(b.r,h-b.r-(b.y-h*.2)*.7);
+      }
+      const impact=move(items,kind,h,p,s,dt);
+      const palette=colors[kind], [light,top,mid,base,dark]=palette;
+      const {time:t,phase}=s;
+      const amp=Math.min(h*.08,400*s.wave+1.65)*Math.min(1,s.amount*24);
+      const wave=x=>amp*(.65*Math.sin(x*.017+phase)+.31*Math.cos(x*.032-phase*1.31)+.13*Math.sin(x*.065+phase*.6));
+      const ox=200+p.x*(p.d-200*p.x-h*p.y/2),oy=h/2+p.y*(p.d-200*p.x-h*p.y/2);
+      const length=240+h*.5;
+      c.setTransform(scale,0,0,scale,20*scale,margin*scale);
+      c.clearRect(-22,-31,445,h+82);
+      c.save();
+      vessel(c,h);paint(c,linear(c,0,0,400,0,'#71868b50','#ffffff3b','#ffffff6a','#ffffff18','#5a787f48'));
+      c.clip();
+      if(s.amount>0){
+        c.save();
+        c.translate(ox,oy); c.rotate(-s.angle);
+        function edge(offset) {
+          c.beginPath();
+          for(let x=-length;x<=length+5;x+=5)c.lineTo(x,wave(x)+offset);
+        }
+        edge(-5);c.lineTo(length,2*length);c.lineTo(-length,2*length);c.closePath();c.clip();
+        c.rotate(s.angle);c.translate(-ox,-oy);
+        c.drawImage(drink,-3,0,406,h+14);
+        // Travelling highlights along the surface and a refracted shadow below.
+        c.save();c.translate(ox,oy);c.rotate(-s.angle);
+        for(const [offset,stroke,w] of [[12,dark+'49',5],[5,'#ffffff70',11],[20,light+'68',4]]){
+          edge(offset);paint(c,null,stroke,w);
+        }
+        c.restore();
+
+        if(kind!=='milk' && kind!=='coffee') {
+          const soda=kind!=='water';
+          for(const [i,[a,b,f,l]] of beads.entries()){
+            if(!soda && i>79)break;
+            const rise=(t*(soda?37:9)*(1+f+s.foam*2));
+            const x=((a*400+Math.sin(b*88+t*1.8)*4-rise*p.x)%400+400)%400;
+            const y=((b*h-rise*p.y)%h+h)%h;
+            if(p.x*x+p.y*y-p.d>0)bubble(c,x,y,.45+Math.pow(l,4)*3.6);
+            if(soda && i<120){
+              // A few fine trails nucleate at the same points on the glass.
+              const travel=(t*(74+i%4*13)+b*h)%h;
+              const u=54+(i%4)*97+Math.sin(f*9+t*3)*3-p.x*travel;
+              const v=h-p.y*travel;
+              if(u>0&&u<400&&p.x*u+p.y*v-p.d>0){
+                const r=.45+l*(.6+1.35*travel/h);
+                oval(c,u,v,r,r,'#fff6ce91');
+              }
+            }
+          }
+        }
+        c.restore();
+      }
+      drawItems(c,items,kind,s,sprites,p);
+      if(s.amount>0){
+        c.save();c.translate(ox,oy);c.rotate(-s.angle);
+        const shine=linear(c,-220,0,220,0,light,mid,'#ffffff',light,mid,'#ffffff',light);
+        for(const [offset,width,color] of [[2,11,base+'84'],[-3,4,shine],[4,2,'#ffffffcd'],[8,.9,light]]) {
+          c.beginPath();
+          for(let x=-length;x<=length+5;x+=5)c.lineTo(x,wave(x)+offset+Math.sin(x*.042-t)*offset*.28);
+          paint(c,null,color,width);
+        }
+        if(head){
+          const mult=(kind==='beer'?Math.min(1,h/520):1)*(1+s.foam)*Math.min(1,s.amount*10);
+          c.globalAlpha=kind==='beer'?.99:kind==='coffee'?.69:.55;
+          for(let x=-length;x<length;x+=3){
+            const u=Math.floor(x+600+Math.sin(t*.7)*6+1200)%1200;
+            c.drawImage(head,u,0,3,200,x,wave(x)-110*mult,4.4,200*mult);
+          }
+          c.globalAlpha=1;
+        }
+        if(kind==='water'||kind==='cola'){
+          for(const [a,b,f,l] of beads){
+            const x=(a-.5)*442;
+            if(l>.55)bubble(c,x,wave(x)+4+f*13,b*2.7+.5);
+          }
+        }
+        if(kind==='coffee'){
+          for(let i=0;i<7;i++){
+            const k=(t*.225+i*.3)%1;
+            const x=Math.sin(i*9)*131+k*Math.cos(k*5+i)*24;
+            c.beginPath();c.moveTo(x,2);
+            c.bezierCurveTo(x+42,-40*k,x-50,-100*k,x+Math.sin(i+t)*32,-180*k);
+            c.globalAlpha=Math.sin(k*Math.PI);
+            const steam=linear(c,0,0,0,-180*k,'#ffffff05','#ffffff38','#ffffff00');
+            for(const width of [5,12,24])paint(c,null,steam,width*(.45+k));
+            c.globalAlpha=1;
+          }
+        }
+        c.restore();
+      }
+      if(s.filling){
+        const end=clamp((p.d-p.x*200)/Math.max(.05,p.y),10,h);
+        stream(c,[200,-30],[200,end+15],13,palette,t);
+        for(const [a,b,f] of beads.slice(0,24)){
+          const k=(t*2+a)%1;
+          bubble(c,200+(b-.5)*78*k,end+9+Math.sin(k*Math.PI)*50*f,3*(1-k)+.4);
+        }
+      }
+      c.restore();
+      c.drawImage(wall,-26,-30,452,h+88);
+      if(kind!=='coffee'){
+        const k=(t*.039+.37)%1;
+        drop(c,347+Math.sin(k*17)*2,h*(.17+.72*k),5.3*Math.sin(k*Math.PI));
+      }
+      if(s.flow>.004){
+        // Spread the stream along the wetted portion of the lower lip.
+        const side=p.x>0?1:-1;
+        const wet=(Math.max(0,400*p.x)-p.d)/Math.max(.01,Math.abs(p.x));
+        const width=Math.min(5+wet*.45,5+46*s.flow);
+        const x=200+side*(198-width);
+        stream(c,[x,12],[x+side*14,-42],width,palette,t);
+        oval(c,x,2,width*1.06,4+3*s.flow,light+'55','#ffffffab',1.1);
+      }
+      return impact;
+    }
+    return {resize,render,get aspect(){return h/400}};
+  }
+
+  function miniature(canvas,kind) {
+    const c=canvas.getContext('2d');
+    const [light,top,mid,base,dark]=colors[kind];
+    c.clearRect(0,0,76,88);
+    polygon(c,[[10,9],[66,9],[60,80],[16,80]],'#edf6f5','#6e8387',2.5,6);
+    polygon(c,[[14,24],[62,24],[56,76],[20,76]],linear(c,11,22,56,76,top,mid,base,dark),null,0,4);
+    if(kind==='water'||kind==='cola')for(const [x,y,a] of [[27,34,.24],[46,41,-.24],[33,58,-.35]]){
+      c.save();c.translate(x,y);c.rotate(a);c.beginPath();c.roundRect(-9,-9,18,18,4);
+      paint(c,'#ffffff78','#ffffffed',1.6);c.restore();
+    }
+    if(kind==='milk')for(let i=0;i<8;i++)oval(c,25+i%4*9+(i%3)*2,69-10*Math.floor(i/4),4.5,4.5,'#352118');
+    if(kind==='beer')oval(c,38,21,24,9,'#fffbe4','#ecc67a',1);
+    oval(c,38,10,28,4,null,'#84979a',2);
+    c.beginPath();c.moveTo(19,16);c.lineTo(23,62);paint(c,null,'#ffffffad',3);
+  }
+  return {create,miniature};
+})();
+</script>
+<script>
+'use strict';
+
+// Short, locally synthesized sounds. No microphone, network or sample files.
+function glassAudio(warn) {
+  let context, master, noise, enabled=true, lastClink=0, nextGlug=0, nextFizz=0, rushing;
+  function unlock(){
+    if(!enabled)return;
+    try{
+      if(!context){
+        context=new (window.AudioContext||window.webkitAudioContext)();
+        master=context.createGain();master.gain.value=.37;master.connect(context.destination);
+        noise=context.createBuffer(1,context.sampleRate,context.sampleRate);
+        const samples=noise.getChannelData(0);
+        for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+      }
+      if(context.state!=='running')context.resume().catch(warn);
+    }catch{warn()}
+  }
+  function tone(f,to,peak,len){
+    const c=context,now=c.currentTime,o=c.createOscillator(),v=c.createGain();
+    o.frequency.setValueAtTime(f,now);o.frequency.exponentialRampToValueAtTime(to,now+len*.65);
+    v.gain.setValueAtTime(.0001,now);
+    v.gain.exponentialRampToValueAtTime(peak,now+.005);
+    v.gain.exponentialRampToValueAtTime(.0001,now+len);
+    o.connect(v).connect(master);o.start();o.stop(now+len+.01);
+  }
+  function hush(){
+    if(!rushing)return;
+    const {noiseSource,volume}=rushing;
+    const now=context.currentTime;
+    volume.gain.setTargetAtTime(.0001,now,.025);noiseSource.stop(now+.2);rushing=null;
+  }
+  function step(s,kind,impact){
+    if(!enabled||context?.state!=='running')return;
+    const c=context,now=c.currentTime;
+    if(impact>112 && now>lastClink+.105 && (kind==='water'||kind==='cola')){
+      const f=1400+Math.random()*800, gain=Math.min(.16,impact*.00036);
+      tone(f,f*.995,gain,.21);tone(1.58*f,1.58*f,.38*gain,.15);lastClink=now;
+    }
+    if(s.filling || s.flow>.01 || s.stir>.32 && s.amount>.06){
+      if(!rushing){
+        const noiseSource=c.createBufferSource(),band=c.createBiquadFilter(),volume=c.createGain();
+        noiseSource.buffer=noise;noiseSource.loop=true;
+        band.type='bandpass';band.frequency.value=940;band.Q.value=.72;
+        volume.gain.value=.0001;
+        noiseSource.connect(band).connect(volume).connect(master);noiseSource.start();rushing={noiseSource,volume,band};
+      }
+      rushing.volume.gain.setTargetAtTime(s.filling?.22:.18*s.flow+.08*s.stir,now,.04);
+      rushing.band.frequency.setTargetAtTime(500+s.amount*950,now,.03);
+      if(now>nextGlug){
+        const f=(s.filling?340:145)+Math.random()*170;
+        tone(f,f*1.75,s.filling?.12:.19,.12);
+        nextGlug=now+(s.filling?.035:.08)+Math.random()*.075;
+      }
+    }else hush();
+    if((kind==='beer'||kind==='cola')&&s.amount>0 && now>nextFizz){
+      const f=850+Math.random()*980;
+      tone(f,f*1.4,.018,.045);nextFizz=now+Math.random()*.55/(1+s.foam*3);
+    }
+  }
+  function set(on){
+    enabled=on;
+    if(!on)hush();
+    if(master)master.gain.setTargetAtTime(on?.37:.0001,context.currentTime,.01);
+  }
+  return {step,unlock,hush,set};
+}
+</script>
+<script>
+'use strict';
+
+const el=id=>document.getElementById(id);
+const cup=el('cup'), main=document.querySelector('main'), language=el('language');
+const picker=el('picker'), guide=el('guideBox'), motion=el('motion');
+const drinks=['water','beer','cola','coffee','milk'];
+const storageKey='webDrinks.language';
+let choice=matchLanguage(new URLSearchParams(location.search).get('lang'));
+let soundOn=true,kind='water',t,noticeTimer;
+try{
+  choice ||= matchLanguage(localStorage.getItem('archive:webDrinks:v008:' + storageKey));
+  soundOn=localStorage.getItem('archive:webDrinks:v008:' + 'webDrinks.sound')!=='off';
+  const last=localStorage.getItem('archive:webDrinks:v008:' + 'webDrinks.drink');
+  if(drinks.includes(last))kind=last;
+}catch{}
+function remember(key,value){
+  try{localStorage.setItem('archive:webDrinks:v008:' + 'webDrinks.'+key,value)}catch{}
+}
+
+const view=Glass.create(cup), s=Liquid.create();
+const audio=glassAudio(()=>notice('audioNote'));
+const settings={armed:false,side:1};
+let drag=null, key=0, target=0, force=0, enabled=false, tick=0;
+let lastSample=0, sensorTimer, lastTarget=0;
+const paused=()=>document.hidden||picker.open||guide.open;
+el('version').textContent=RELEASE;
+audio.set(soundOn);
+el('sound').setAttribute('aria-pressed',String(soundOn));
+language.add(new Option('','auto'));
+for(const [code,text] of Object.entries(messages))language.add(new Option(text.name,code));
+
+function notice(field,duration=4200){
+  clearTimeout(noticeTimer);
+  el('notice').textContent=field?t[field]:'';
+  el('notice').classList.toggle('ready',field==='active');
+  if(field)noticeTimer=setTimeout(()=>notice(),duration);
+}
+function label(){
+  el('pick').setAttribute('aria-label',t.choose+' · '+t[kind]);
+  for(const b of el('drinks').children)b.setAttribute('aria-pressed',String(b.dataset.kind===kind));
+}
+function translate(){
+  const code=choice||detectLanguage(navigator.languages,navigator.language);
+  t=messages[code];
+  document.documentElement.lang=code;
+  updateInstallName(code);
+  document.documentElement.dir=code==='ar'?'rtl':'ltr';
+  language.options[0].textContent=t.auto;
+  language.value=choice||'auto';
+  for(const id of ['language','help','close','sound','refill','motion']){
+    el(id).setAttribute('aria-label',t[id]);
+    el(id).title=t[id];
+  }
+  el('dismiss').setAttribute('aria-label',t.close);
+  cup.setAttribute('aria-label',t.controls);
+  for(const node of document.querySelectorAll('[data-text]')) node.textContent=t[node.dataset.text];
+  label();showMotion(state);
+}
+language.onchange=()=>{
+  choice=matchLanguage(language.value);
+  try{
+    if(choice)localStorage.setItem('archive:webDrinks:v008:' + storageKey,choice);
+    else localStorage.removeItem('archive:webDrinks:v008:' + storageKey);
+  }catch{}
+  if(location.protocol!=='file:'){
+    const url=new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null,'',url);
+  }
+  translate();
+};
+window.addEventListener('languagechange',()=>{if(!choice)translate()});
+
+function refill(){
+  if(s.filling)return;
+  if(s.amount>=Liquid.full-.001){
+    s.stir=.6;
+    return;
+  }
+  // Set the cup upright while a fresh serving pours in.
+  s.filling=true;s.stir=.32;
+  el('refill').classList.add('busy');
+  setTimeout(()=>el('refill').classList.remove('busy'),980);
+}
+el('refill').onclick=refill;
+for(const type of drinks){
+  const b=document.createElement('button'),icon=document.createElement('canvas'),name=document.createElement('span');
+  icon.width=76;icon.height=88;icon.setAttribute('aria-hidden','true');
+  Glass.miniature(icon,type);
+  b.dataset.kind=type;name.dataset.text=type;
+  b.append(icon,name);el('drinks').append(b);
+  b.onclick=()=>{
+    picker.close();
+    if(type===kind)return;
+    kind=type;remember('drink',kind);main.dataset.drink=kind;
+    Object.assign(s,Liquid.create(),{amount:0});
+    view.resize(kind);label();refill();
+  };
+}
+el('sound').onclick=()=>{
+  soundOn=!soundOn;audio.set(soundOn);
+  remember('sound',soundOn?'on':'off');
+  el('sound').setAttribute('aria-pressed',String(soundOn));
+  if(soundOn)audio.unlock();
+};
+function resetInput(){
+  drag=null;key=0;target=0;force=0;lastTarget=0;settings.armed=false;
+  audio.hush();tick=0;main.classList.remove('pouring');
+}
+// Like webDice, keep sensor readings in the device's portrait frame.
+// A browser rotation only changes how that frame maps to the viewport.
+const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0 && !matchMedia('(hover:hover)').matches;
+let portrait,turn=0;
+function orient(){
+  if(touch){
+    const info=screen.orientation;
+    const frame=Liquid.orientation(info?.angle??window.orientation??0,info?.type,portrait);
+    portrait=frame.portrait;
+    if(turn!==frame.turn)drag=null;
+    turn=frame.turn;
+  }
+  const root=document.documentElement;
+  root.dataset.turn=turn;
+  const sideways=turn===90||turn===270;
+  const w=sideways?document.body.clientHeight:root.clientWidth;
+  const h=sideways?root.clientWidth:document.body.clientHeight;
+  root.toggleAttribute('data-short',h<=600);
+  root.toggleAttribute('data-wide',h<=430&&w>=480);
+  root.toggleAttribute('data-landscape',w>h);
+  if(picker.open)positionPicker();
+}
+function positionPicker(){
+  const button=el('pick'),header=button.offsetParent;
+  const width=turn%180?document.body.clientHeight:document.documentElement.clientWidth;
+  const x=(width-main.clientWidth)/2+header.offsetLeft+button.offsetLeft+button.offsetWidth/2;
+  picker.style.setProperty('--anchor',x+'px');
+  picker.style.setProperty('--menu-top',(header.offsetTop+button.offsetTop+button.offsetHeight+4)+'px');
+}
+el('pick').onclick=()=>{
+  resetInput();
+  positionPicker();
+  picker.showModal();
+  el('pick').setAttribute('aria-expanded','true');
+  picker.querySelector('[aria-pressed=true]').focus();
+};
+picker.onclose=()=>el('pick').setAttribute('aria-expanded','false');
+screen.orientation?.addEventListener?.('change',orient);
+window.addEventListener('orientationchange',orient);
+window.addEventListener('resize',orient);
+el('help').onclick=()=>{
+  resetInput();
+  el('motionGuide').hidden=motion.hidden;
+  guide.showModal();
+};
+for(const box of [picker,guide])box.addEventListener('click',e=>{
+  if(e.target!==box)return;
+  const r=box.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)box.close();
+});
+document.addEventListener('pointerdown',e=>{
+  notice();
+  if(!paused()&& !el('sound').contains(e.target))audio.unlock();
+},{passive:true});
+cup.onpointerdown=e=>{
+  if(drag||e.button!==0||enabled)return;
+  showMotion('off');
+  cup.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:performance.now(),value:0};
+};
+cup.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const {x:dx,y:dy}=Liquid.toCup(e.clientX-drag.x,e.clientY-drag.y,turn);
+  const k=Math.min(cup.clientWidth,cup.clientHeight);
+  const v=Math.abs(dx)>Math.abs(dy)?dx:-dy;
+  const next=Liquid.clamp(v/k*4.6,-2.38,2.38);
+  force=Math.max(force,Math.min(1,Math.abs(next-drag.value)*3));
+  drag.value=next;
+};
+cup.onlostpointercapture=e=>{
+  if(drag?.id!==e.pointerId)return;
+  if(Math.abs(drag.value)<.08 && performance.now()-drag.start<320){
+    const r=cup.getBoundingClientRect();
+    const point=Liquid.toCup(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,turn);
+    force=1;s.speed+=point.x<0?-2.85:2.85;
+  }
+  drag=null;
+};
+const arrows={ArrowLeft:-1,ArrowRight:1,ArrowUp:1,ArrowDown:-1};
+window.addEventListener('keydown',e=>{
+  if(paused()||e.altKey||e.ctrlKey||e.metaKey||!(e.key in arrows))return;
+  e.preventDefault(); if(!e.repeat){key=arrows[e.key];audio.unlock()}
+});
+window.addEventListener('keyup',e=>{if(e.key in arrows)key=0});
+window.addEventListener('blur',()=>{drag=null;key=0;audio.hush()});
+const setup=el('motionSetup'), start=el('startMotion');
+const hasMotion=!!window.DeviceMotionEvent;
+const sensorAPI=window.DeviceMotionEvent||window.DeviceOrientationEvent;
+let state='off',sample={},lockFailed=typeof screen.orientation?.lock!=='function';
+let lockHeld=false,session=0;
+function showMotion(next){
+  state=next;
+  const ready=state==='active',waiting=state==='waiting'||state==='upright';
+  motion.setAttribute('aria-pressed',String(ready));
+  motion.disabled=state==='waiting';
+  const label=ready?'disable':state==='retry'?'retry':waiting?state:'enable';
+  motion.title=t[label];
+  motion.setAttribute('aria-label',t[label]);
+  start.textContent=t[label];
+  start.disabled=waiting;
+  setup.hidden=motion.hidden||ready||state==='off'||state==='blocked';
+  el('lockTip').hidden=!lockFailed||waiting;
+  el('lockGuide').hidden=motion.hidden;
+  el('motionGuide').hidden=motion.hidden;
+}
+function watchSignal(){
+  clearTimeout(sensorTimer);
+  if(!enabled||paused())return;
+  sensorTimer=setTimeout(()=>{
+    if(paused()||!enabled)return;
+    const age=performance.now()-lastSample;
+    if(age>=3400)stopMotion('retry');
+    else watchSignal();
+  },Math.max(100,3500-(performance.now()-lastSample)));
+}
+function resumeSensor(){
+  if(!enabled||paused())return;
+  sample={sign:sample.sign};lastSample=performance.now();
+  showMotion('upright');watchSignal();
+}
+function acceptGravity(g,shake=0){
+  const now=performance.now();
+  if(!settings.armed){
+    if(!g||g.y<.86){
+      lastSample=now;
+      if(state!=='upright')showMotion('upright');
+      return;
+    }
+    showMotion('active');
+    if(!el('notice').textContent)notice('active',850);
+  }
+  const next=Liquid.tilt(settings,g);
+  if(now-lastSample<150)force=Math.max(force,Math.min(1,Math.abs(next-lastTarget)*2));
+  force=Math.max(force,shake);
+  lastSample=now;lastTarget=target=next;
+}
+function onMotion(e){
+  if(!enabled||paused())return;
+  const reading=Liquid.sampleMotion(sample,e,portrait??0,performance.now());
+  if(reading)acceptGravity(reading.g,reading.shake);
+}
+function onOrientation(e){
+  if(!enabled||paused()||!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return;
+  acceptGravity(Liquid.gravity(e.beta,e.gamma,portrait??0));
+}
+function stopMotion(next='off'){
+  session++;
+  enabled=false;
+  clearTimeout(sensorTimer);
+  window.removeEventListener('devicemotion',onMotion);
+  window.removeEventListener('deviceorientation',onOrientation);
+  if(lockHeld){screen.orientation?.unlock?.();lockHeld=false}
+  resetInput();notice();showMotion(next);
+}
+async function lockPortrait(id){
+  if(!screen.orientation?.lock)return;
+  try{
+    await screen.orientation.lock('portrait-primary');
+    if(id!==session){if(!enabled)screen.orientation.unlock?.();return}
+    lockHeld=true;lockFailed=false;
+  }catch{
+    if(id!==session)return;
+    lockFailed=true;
+    notice('lockTip',4200);
+  }
+}
+async function enableMotion(){
+  if(enabled){stopMotion();return}
+  if(motion.disabled||motion.hidden)return;
+  const id=++session;
+  resetInput();notice();showMotion('waiting');
+  try{
+    const ok=await (sensorAPI.requestPermission?.()??'granted');
+    if(id!==session)return;
+    if(ok!=='granted')throw Error();
+    enabled=true;sample={};lastSample=performance.now();
+    if(hasMotion)window.addEventListener('devicemotion',onMotion);
+    else window.addEventListener('deviceorientation',onOrientation);
+    showMotion('upright');watchSignal();
+    lockPortrait(id);
+  }catch{stopMotion('blocked');notice('fallback')}
+}
+motion.onclick=start.onclick=enableMotion;
+for(const box of [picker,guide])box.addEventListener('close',resumeSensor);
+document.addEventListener('visibilitychange',()=>{
+  resetInput();
+  if(document.hidden)clearTimeout(sensorTimer);
+  else resumeSensor();
+});
+function draw(now){
+  if(!paused()){
+    // A frozen sensor must not drain the rest of a glass.
+    if(enabled&&settings.armed&&now-lastSample>450){
+      resetInput();showMotion('upright');
+    }
+    // Let quiet glasses rest at 24 fps. Interactions resume at display speed.
+    const quiet=!drag&&!key&&!s.filling&&!s.flow&&force<.01&&s.stir<.01&&
+      Math.abs(s.angle-target)<.002&&Math.abs(s.speed)<.005&&s.wave<.004;
+    if(quiet&&tick&&now-tick<40){requestAnimationFrame(draw);return}
+    const dt=tick?Math.min(.08,(now-tick)/1000):0;
+    tick=now;
+    const angle=s.filling?0:drag?.value??(key?key*1.95:target);
+    Liquid.step(s,dt,view.aspect,angle,force);
+    force*=Math.exp(-dt*8);
+    const impact=view.render(s,dt);
+    audio.step(s,kind,impact);
+    main.classList.toggle('pouring',s.flow>.006&&!s.filling);
+  }
+  requestAnimationFrame(draw);
+}
+translate(); main.dataset.drink=kind;
+orient();
+view.resize(kind);
+new ResizeObserver(()=>{view.resize(kind);view.render(s,0)}).observe(cup);
+if(touch){
+  motion.hidden=!isSecureContext||!sensorAPI;
+  if(motion.hidden)notice('fallback');
+  else showMotion('enable');
+}
+requestAnimationFrame(draw);
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'webDrinks-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
