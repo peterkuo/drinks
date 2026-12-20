@@ -1,6 +1,6 @@
 # Drinking Glass
 
-**[Open Drinking Glass](https://peterkuo.github.io/drinks/)** · [Browse all apps](https://peterkuo.github.io/apps/)
+**[Open Drinking Glass](https://peterkuo.github.io/drinks/)** · [Browse all apps](https://peterkuo.github.io/webApps/)
 
 A virtual glass for iPhone, iPad, Android phones and tablets, and desktop browsers. Pick ice water, beer, cola, a hot Americano or bubble milk tea. Hold the device upright, shake gently or tilt to take a sip. Tap the down arrow at the top to choose a drink. Use ↻ beside it to top up. A full glass ripples when tapped.
 
