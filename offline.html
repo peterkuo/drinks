@@ -74,7 +74,15 @@ header button {
   color:rgba(27,45,48,.55); border-radius:22px;
 }
 header svg { width:20px; height:20px; filter:drop-shadow(0 0 1.5px #ffffffc9) }
-#version { font:500 12px/1 system-ui; letter-spacing:.05em; color:#35494baa; margin-inline:5px auto; text-shadow:0 0 4px white }
+.release {
+  display:inline-flex; align-items:baseline; gap:.3em; white-space:nowrap;
+  font:500 12px/1 system-ui; letter-spacing:.04em;
+  color:#273c3ee0; text-shadow:0 0 4px white;
+  margin-inline:5px auto; pointer-events:auto;
+  -webkit-user-select:text; user-select:text; cursor:text;
+}
+#version { font:inherit; letter-spacing:inherit; color:inherit }
+.release .byline { font:inherit; letter-spacing:.01em; color:#35494bb8 }
 #pick { width:52px }
 #motion[aria-pressed=true] .off, #motion[aria-pressed=false] .on,
 #sound[aria-pressed=true] .off, #sound[aria-pressed=false] .on { display:none }
@@ -87,10 +95,13 @@ header button:active, header button:focus-visible { color:#1c3436; background:#f
   header:has(button:hover) { opacity:1 }
   header button:hover { color:#1c3436; background:#ffffff52 }
 }
-@container (max-width:312px) {
-  header { left:max(3%,var(--left)); right:max(3%,var(--right)) }
-  #version { font-size:11px; margin-inline-start:0 }
+@container (max-width:360px) {
+  header { left:max(3%,var(--left)); right:max(3%,var(--right)); gap:0 }
+  .release { font-size:11px; letter-spacing:.01em; margin-inline:0 auto; gap:.25em }
   #pick { width:44px }
+}
+@container (max-width:330px) {
+  header { left:max(2%,var(--left)); right:max(2%,var(--right)) }
 }
 #motionSetup {
   position:absolute; top:52%; left:50%; transform:translate(-50%,-50%);
@@ -121,10 +132,12 @@ h3 + p { margin-top:4px }
 p { margin:14px 0 }
 label { margin-top:8px;flex-wrap:wrap }
 select,#update { font-size:16px; border:1px solid #476b7030; border-radius:12px; background:#e9f1f0; padding:10px; max-width:100% }
+#language { min-width:min(7.4rem,100%); white-space:nowrap }
 #update { width:100%; background:#285855; color:white }
 #updateStatus,#offline { display:block; margin-top:14px }
 a { color:#215862; text-underline-offset:3px }
 footer { border-top:1px solid #19383d20; font-size:14px }
+.more-apps { display:flex; align-items:center; width:fit-content; min-height:44px; margin-top:4px }
 pre { white-space:pre-wrap;overflow-wrap:anywhere }
 #picker {
   --edge: max(12px,var(--left),var(--right));
@@ -185,7 +198,7 @@ pre { white-space:pre-wrap;overflow-wrap:anywhere }
   <main dir="ltr" data-drink="water">
     <canvas id="cup" tabindex="0" aria-label="Drag to pour"></canvas>
     <header>
-      <small id="version"></small>
+      <div class="release" dir="ltr"><small id="version"></small> <small class="byline">by TaiOne</small></div>
       <button id="pick" aria-label="Drinks" aria-controls="picker" aria-expanded="false" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
       </button>
@@ -243,6 +256,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
+      <a id="moreApps" class="more-apps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">View more apps by TaiOne ↗</a>
     </footer>
   </dialog>
   <dialog id="picker" aria-labelledby="choices">
@@ -253,7 +267,7 @@ SOFTWARE.</pre></details>
     <div id="drinks"></div>
   </dialog>
 <script>
-const RELEASE = 'v012';
+const RELEASE = 'v013';
 </script>
 <script>
 'use strict';
@@ -1218,6 +1232,81 @@ for (const [code, labels] of Object.entries({
     "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง"
   }
 })) Object.assign(messages[code],labels);
+
+for (const [code, labels] of Object.entries({
+  "en": {
+    "moreApps": "View more apps by TaiOne ↗",
+    "moreAppsLabel": "View more apps by TaiOne (opens in a new tab)"
+  },
+  "zh-TW": {
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開新分頁）"
+  },
+  "zh-CN": {
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "moreAppsLabel": "查看 TaiOne 的其他应用（在新标签页打开）"
+  },
+  "ja": {
+    "moreApps": "TaiOne のほかのアプリを見る ↗",
+    "moreAppsLabel": "TaiOne のほかのアプリを見る（新しいタブで開く）"
+  },
+  "ko": {
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "moreAppsLabel": "TaiOne의 다른 앱 보기(새 탭에서 열림)"
+  },
+  "es": {
+    "moreApps": "Ver más apps de TaiOne ↗",
+    "moreAppsLabel": "Ver más apps de TaiOne (se abre en una pestaña nueva)"
+  },
+  "pt": {
+    "moreApps": "Ver mais apps de TaiOne ↗",
+    "moreAppsLabel": "Ver mais apps de TaiOne (abre em uma nova aba)"
+  },
+  "fr": {
+    "moreApps": "Voir d’autres applis de TaiOne ↗",
+    "moreAppsLabel": "Voir d’autres applis de TaiOne (s’ouvre dans un nouvel onglet)"
+  },
+  "de": {
+    "moreApps": "Weitere Apps von TaiOne ansehen ↗",
+    "moreAppsLabel": "Weitere Apps von TaiOne ansehen (öffnet in einem neuen Tab)"
+  },
+  "it": {
+    "moreApps": "Scopri altre app di TaiOne ↗",
+    "moreAppsLabel": "Scopri altre app di TaiOne (si apre in una nuova scheda)"
+  },
+  "ru": {
+    "moreApps": "Другие приложения TaiOne ↗",
+    "moreAppsLabel": "Другие приложения TaiOne (откроется в новой вкладке)"
+  },
+  "tr": {
+    "moreApps": "TaiOne’ın diğer uygulamalarını gör ↗",
+    "moreAppsLabel": "TaiOne’ın diğer uygulamalarını gör (yeni sekmede açılır)"
+  },
+  "ar": {
+    "moreApps": "عرض المزيد من تطبيقات TaiOne ↗",
+    "moreAppsLabel": "عرض المزيد من تطبيقات TaiOne (يفتح في علامة تبويب جديدة)"
+  },
+  "hi": {
+    "moreApps": "TaiOne के अन्य ऐप देखें ↗",
+    "moreAppsLabel": "TaiOne के अन्य ऐप देखें (नए टैब में खुलता है)"
+  },
+  "bn": {
+    "moreApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗",
+    "moreAppsLabel": "TaiOne-এর আরও অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)"
+  },
+  "id": {
+    "moreApps": "Lihat aplikasi lain dari TaiOne ↗",
+    "moreAppsLabel": "Lihat aplikasi lain dari TaiOne (dibuka di tab baru)"
+  },
+  "vi": {
+    "moreApps": "Xem thêm ứng dụng của TaiOne ↗",
+    "moreAppsLabel": "Xem thêm ứng dụng của TaiOne (mở trong tab mới)"
+  },
+  "th": {
+    "moreApps": "ดูแอปอื่นของ TaiOne ↗",
+    "moreAppsLabel": "ดูแอปอื่นของ TaiOne (เปิดในแท็บใหม่)"
+  }
+})) Object.assign(messages[code],labels);
 </script>
 <script>
 // Generated by tools/home.mjs from tools/directory-names.json.
@@ -1979,6 +2068,7 @@ function translate(){
     el(id).title=t[id];
   }
   el('dismiss').setAttribute('aria-label',t.close);
+  el('moreApps').setAttribute('aria-label',t.moreAppsLabel);
   cup.setAttribute('aria-label',t.controls);
   for(const node of document.querySelectorAll('[data-text]')) node.textContent=t[node.dataset.text];
   label();showMotion(state);

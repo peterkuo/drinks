@@ -15,7 +15,7 @@
 
 - 本專案是免費的虛擬飲料杯。公開檢索找到[舊軟體清單](https://github.com/aindilis/pgourmet/blob/master/similar)的 webdrinks（PHP 調酒食譜管理）及[已解散的英國同名公司](https://find-and-update.company-information.service.gov.uk/company/09204664)。未使用其程式、圖示、內容或識別。以英文簡介、用途與 GitHub 路徑區分，無關聯或背書。這是公開名稱初查，未做各國商標法律鑑定。
 - [MIT 原文](https://opensource.org/license/MIT)與 LICENSE、離線檔的授權條款相符。自製圖示與動畫無外部授權需求。
-- 正式入口 https://peterkuo.github.io/webDrinks/ 依 [GitHub Pages 使用限制](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)提供個人靜態作品，不提供交易或帳戶功能。[代管平台會為安全記錄 IP](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection)，README 已說明。
+- 正式入口 https://peterkuo.github.io/drinks/（初查時為 `/webDrinks/`，2026-12-21 更名）依 [GitHub Pages 使用限制](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)提供個人靜態作品，不提供交易或帳戶功能。[代管平台會為安全記錄 IP](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection)，README 已說明。
 
 ## 瀏覽統計（2026-12-20）
 

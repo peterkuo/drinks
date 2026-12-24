@@ -1,4 +1,22 @@
-# webDrinks 接手紀錄
+# drinks（飲料杯）接手紀錄
+
+## v013 規範檢查與修補（2026-12-25）
+
+- **目前進度**：
+  - 依 `publishing.md` 預覽先編號：由 `v012` 編為 `v013`，並以 `node tools/offline.mjs` 重建 `offline.html`。
+  - **R042 署名與說明底部連結**：頂列 `<div class="release" dir="ltr"><small id="version"></small> <small class="byline">by TaiOne</small></div>` 為可選取複製純文字，無互動/焦點；「？」底部加入 18 語系 `moreApps` / `moreAppsLabel` 原生連結指向 `https://peterkuo.github.io/webApps/`（`target="_blank" rel="noopener noreferrer"`），離線單檔保留此唯一外連。同步調整 `tools/verify.mjs`、`tools/history.mjs`、`tools/history.test.mjs` 僅豁免該連結。
+  - **防截字與窄螢幕**：`#language` 加 `min-width: min(7.4rem, 100%); white-space: nowrap`；`@container (max-width:360px)` 調整緊湊模式並在 `max-width:330px` 放寬左右邊距至 `2%`，維持 5 顆 `44px` 按鈕在 `320px`（含 RTL）留 `7px` 間距、0 重疊。
+  - **專案知識庫與文件**：依範本建立 `docs/KNOWLEDGE.md`，更新本交接與 `docs/RIGHTS.md` 路徑註記（保留 `webDrinks.*` 儲存鍵不動）。
+- **怎麼測試**：
+  - 單元與規範測試：`node --test tools/verify.mjs tools/physics.test.mjs tools/history.test.mjs`（46/46 PASS，含新增 R042 與 `history.mjs` 外連拒絕測試）。
+  - 本機預覽：`node tools/preview.mjs`（或傳入其他埠號避免舊快取）。
+  - 無頭 Edge（CDP）已驗證 `1280×800`、`390×844`、`320×568`（含 5 按鈕與 `ar` RTL）、`667×375`、`zh-TW`/`ar`/`ja` 說明與歷史版本、重整 `localStorage` 還原、`file://offline.html` 離線互動：0 筆 `console.error`/`pageerror`/失敗請求/離線外連，0 水平溢位，0 頂列重疊。
+- **已知限制與待實機**：
+  - iPhone/iPad Safari 與 Android 手機平板實機感應授權、直向鎖定、旋轉補償、音量靜音、主畫面離線冷啟動、iPhone SE 實際系統字型寬度待實測。
+  - Mac `⌘S` 快捷鍵、正式站 GoatCounter 後台收件與 18 語系新增文案（`moreApps`/`moreAppsLabel`）母語者校對待確認。
+- **下一步（待使用者拍板後再實作）**：
+  - **R053 分享按鈕**：目前無分享鍵。建議依純個人互動工具歸類放「？」說明頁頂端顯眼處，不增加主頁按鈕以守住 80/20 與 `320px` 頂列空間。
+  - **R034 說明重點加粗**：目前「？」說明已分段但無 `<b>`/`<strong>` 標記關鍵動作，待確認是否補入 18 語系粗體重點。
 
 ## v010 更新說明（R030）
 
@@ -41,7 +59,7 @@
 
 - index.html、style.css 負責單一杯面、選單和說明。app.js 管理操作、權限及生命週期。locales.js 有 18 語系。只以 webDrinks 前綴在本機保存上次飲料、音效、手選語言。重開預設滿杯，開說明或選單會暫停。
 - physics.js 用重力方向、矩形截面面積反算、阻尼與溢流量模擬。前後傾換算為可見的側向傾倒，啟用後先拿直才開始感應。放平後可能倒空。沿用 webDice 的方向補償，manifest 偏好 portrait-primary，液體依機身直向計算重力。瀏覽器轉向時只反轉杯面、選單、說明與安全區，同步換算觸控座標。瀏覽器工具列仍可能旋轉，未回報方向時無法補償。這是互動用近似模型，波峰不扣除液量。glass.js 用 Canvas 繪製玻璃、配料碰撞和流動，audio.js 用 Web Audio 即時合成。
-- 一般分頁開啟或重載時自動查版，安裝版由問號手動更新，成功後下次開啟套用，避免打斷飲用。sw.js 隔離專案快取。離線 HTML 由 tools/offline.mjs 產出，下載名稱 webDrinks.html，固定版本、內含 MIT。來源見 docs/RIGHTS.md。
+- 一般分頁開啟或重載時自動查版，安裝版由問號手動更新，成功後下次開啟套用，避免打斷飲用。sw.js 隔離專案快取。離線 HTML 由 tools/offline.mjs 產出，下載名稱 drinks.html（舊稱 webDrinks.html），固定版本、內含 MIT。來源見 docs/RIGHTS.md。
 - 使用 webapp-kit 的 tools/common.mjs 產生快照與 .webapp-kit 基準。無新跨專案偏好，未變更共用規範。共用範本的發布路徑已在 webapp-kit 0953b28 修正。共用測試清單已登記。tools/directory-names.json 的 18 語系包含飲料杯、饮料杯、Drinking Glass，公開 webApps 目錄由發布工具在 Pages 部署完成後同步。檢查目錄與 README 各僅一列，名稱與正式版號一致。
 
 ## 可重現指令
@@ -55,7 +73,7 @@ node --test tools/verify.mjs
 node tools/preview.mjs
 ```
 
-共用清單服務已提供 /webDrinks/。感應修正版用 node tools/preview.mjs 4177 預覽，與既有快取隔離。HTTP 區網預覽用拖曳，真機感應與離線快取請用支援感應的安全環境。測試不同本機檔案時，使用新連接埠或乾淨的瀏覽器設定檔，避免讀到舊版快取。
+共用清單服務目前路徑為 `/drinks/`（舊稱 `/webDrinks/`）。感應修正版用 node tools/preview.mjs 4177 預覽，與既有快取隔離。HTTP 區網預覽用拖曳，真機感應與離線快取請用支援感應的安全環境。測試不同本機檔案時，使用新連接埠或乾淨的瀏覽器設定檔，避免讀到舊版快取。
 
 ## 實際驗收
 
@@ -70,7 +88,7 @@ node tools/preview.mjs
 
 - 實機待測 iPhone、iPad Safari 和 Android 手機、平板 Chrome 的感應授權、傾斜方向、搖晃力道、旋轉、音量與靜音、主畫面離線冷啟動、頂端清晰度、安全區與工具列伸縮。Windows 上的模擬快捷鍵無法取代 Mac ⌘S 測試。各語系仍可請母語者校對。
 - 網站地圖、canonical、hreflang 與英文 README 包含自動入口及 18 個語言。名稱及權利初查見 docs/RIGHTS.md。未指定統計站台或搜尋驗證資料，未啟用、未提交網站地圖、未確認收錄。
-- 發布使用 node tools/publish.mjs。以 git rev-parse HEAD 和 git ls-remote origin refs/heads/main 比對提交。用 gh api repos/peterkuo/webDrinks/pages/builds/latest 查核建置，再用正式首頁、version.js、offline.html 和公開 webApps 清單核對實際部署。發布重試先確認遠端狀態。
+- 發布使用 node tools/publish.mjs。以 git rev-parse HEAD 和 git ls-remote origin refs/heads/main 比對提交。用 gh api repos/peterkuo/drinks/pages/builds/latest 查核建置（舊庫 webDrinks），再用正式首頁、version.js、offline.html 和公開 webApps 清單核對實際部署。發布重試先確認遠端狀態。
 
 ## v011 · 直接更名
 

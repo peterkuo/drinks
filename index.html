@@ -50,7 +50,7 @@
   <main dir="ltr" data-drink="water">
     <canvas id="cup" tabindex="0" aria-label="Drag to pour"></canvas>
     <header>
-      <small id="version"></small>
+      <div class="release" dir="ltr"><small id="version"></small> <small class="byline">by TaiOne</small></div>
       <button id="pick" aria-label="Drinks" aria-controls="picker" aria-expanded="false" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
       </button>
@@ -108,6 +108,7 @@
     <footer>
       <p data-text="author"></p>
       <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      <a id="moreApps" class="more-apps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">View more apps by TaiOne ↗</a>
     </footer>
   </dialog>
   <dialog id="picker" aria-labelledby="choices">

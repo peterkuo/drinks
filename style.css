@@ -61,7 +61,15 @@ header button {
   color:rgba(27,45,48,.55); border-radius:22px;
 }
 header svg { width:20px; height:20px; filter:drop-shadow(0 0 1.5px #ffffffc9) }
-#version { font:500 12px/1 system-ui; letter-spacing:.05em; color:#35494baa; margin-inline:5px auto; text-shadow:0 0 4px white }
+.release {
+  display:inline-flex; align-items:baseline; gap:.3em; white-space:nowrap;
+  font:500 12px/1 system-ui; letter-spacing:.04em;
+  color:#273c3ee0; text-shadow:0 0 4px white;
+  margin-inline:5px auto; pointer-events:auto;
+  -webkit-user-select:text; user-select:text; cursor:text;
+}
+#version { font:inherit; letter-spacing:inherit; color:inherit }
+.release .byline { font:inherit; letter-spacing:.01em; color:#35494bb8 }
 #pick { width:52px }
 #motion[aria-pressed=true] .off, #motion[aria-pressed=false] .on,
 #sound[aria-pressed=true] .off, #sound[aria-pressed=false] .on { display:none }
@@ -74,10 +82,13 @@ header button:active, header button:focus-visible { color:#1c3436; background:#f
   header:has(button:hover) { opacity:1 }
   header button:hover { color:#1c3436; background:#ffffff52 }
 }
-@container (max-width:312px) {
-  header { left:max(3%,var(--left)); right:max(3%,var(--right)) }
-  #version { font-size:11px; margin-inline-start:0 }
+@container (max-width:360px) {
+  header { left:max(3%,var(--left)); right:max(3%,var(--right)); gap:0 }
+  .release { font-size:11px; letter-spacing:.01em; margin-inline:0 auto; gap:.25em }
   #pick { width:44px }
+}
+@container (max-width:330px) {
+  header { left:max(2%,var(--left)); right:max(2%,var(--right)) }
 }
 #motionSetup {
   position:absolute; top:52%; left:50%; transform:translate(-50%,-50%);
@@ -108,10 +119,12 @@ h3 + p { margin-top:4px }
 p { margin:14px 0 }
 label { margin-top:8px;flex-wrap:wrap }
 select,#update { font-size:16px; border:1px solid #476b7030; border-radius:12px; background:#e9f1f0; padding:10px; max-width:100% }
+#language { min-width:min(7.4rem,100%); white-space:nowrap }
 #update { width:100%; background:#285855; color:white }
 #updateStatus,#offline { display:block; margin-top:14px }
 a { color:#215862; text-underline-offset:3px }
 footer { border-top:1px solid #19383d20; font-size:14px }
+.more-apps { display:flex; align-items:center; width:fit-content; min-height:44px; margin-top:4px }
 pre { white-space:pre-wrap;overflow-wrap:anywhere }
 #picker {
   --edge: max(12px,var(--left),var(--right));

@@ -54,6 +54,7 @@ test('archive builder refuses networked, unlicensed or unsupported storage copie
   const version = html.match(/const RELEASE = '(v\d+)';/)[1];
   assert.match(fixedHTML(html,version,license),/Content-Security-Policy/);
   assert.throws(()=>fixedHTML(html+'fetch(url)',version,license));
+  assert.throws(()=>fixedHTML(html+'<a href="https://example.org/">x</a>',version,license));
   assert.throws(()=>fixedHTML(html,version,''));
   assert.throws(()=>fixedHTML(html+'localStorage.clear()',version,license));
 });

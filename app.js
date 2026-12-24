@@ -52,6 +52,7 @@ function translate(){
     el(id).title=t[id];
   }
   el('dismiss').setAttribute('aria-label',t.close);
+  el('moreApps').setAttribute('aria-label',t.moreAppsLabel);
   cup.setAttribute('aria-label',t.controls);
   for(const node of document.querySelectorAll('[data-text]')) node.textContent=t[node.dataset.text];
   label();showMotion(state);

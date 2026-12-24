@@ -35,9 +35,26 @@ test('one portable file with same version and full license', () => {
   assert.equal(html,offlineHTML(),'Rebuild with node tools/offline.mjs');
   assert.ok(html.includes(read('LICENSE').trimEnd()));
   assert.ok(html.includes(read('version.js').trim()));
-  assert.doesNotMatch(html, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
+  const directoryLink = /<a id="moreApps" class="more-apps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="moreApps">[^<]*<\/a>/;
+  assert.match(html, directoryLink);
+  assert.doesNotMatch(html.replace(directoryLink, ''), /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline.html" download=/);
+});
+
+test('R042 plain-text byline beside version and Help footer directory link', () => {
+  for (const file of ['index.html', 'offline.html']) {
+    const doc = read(file);
+    const header = doc.match(/<header>([\s\S]*?)<\/header>/)[1];
+    assert.match(header, /<div class="release" dir="ltr"><small id="version"><\/small> <small class="byline">by TaiOne<\/small><\/div>/);
+    const releaseTag = header.match(/<div class="release"[^>]*>[\s\S]*?<\/div>/)[0];
+    assert.doesNotMatch(releaseTag, /<a\b|<button\b|tabindex|href|onclick/i);
+    assert.match(doc, /<footer>[\s\S]*?<a id="moreApps" class="more-apps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="moreApps">[\s\S]*?<\/footer>/);
+  }
+  for (const [lang, t] of Object.entries(messages)) {
+    assert.ok(t.moreApps?.includes('TaiOne'), lang + ' moreApps');
+    assert.ok(t.moreAppsLabel?.includes('TaiOne'), lang + ' moreAppsLabel');
+  }
 });
 
 test('keyboard shortcuts trigger the download link', () => {
