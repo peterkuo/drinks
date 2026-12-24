@@ -210,8 +210,8 @@ test('compact glass controls stay in the header and the full names stay in the m
   const pick=header.match(/<button id="pick"[^>]*>([\s\S]*?)<\/button>/)[1];
   assert.match(pick,/^\s*<svg[^>]*><path [^>]+\/><\/svg>\s*$/);
   for(const t of Object.values(messages)){
-    for(const key of ['choose','refill','motion','enable','disable','active','retry','waiting','upright','lockTip','sound','help','water','beer','cola','coffee','milk']){
-      assert.ok(t[key]?.trim());
+    for(const key of ['choose','refill','motion','enable','disable','active','retry','waiting','upright','lockTip','sound','help','tabClassic','tabWild','water','beer','cola','coffee','milk','bee','scorpion','egg','octopus','eyeball','roach','clock','galaxy','lava','glitch','fairy','puffer','storm','cilantro','duck','ice']){
+      assert.ok(t[key]?.trim(), key);
     }
   }
 });

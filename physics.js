@@ -43,7 +43,8 @@ const Liquid = (() => {
         const p = plane(h,s.angle,s.amount);
         // Hydrostatic head above the lower lip. Waving alone never drains a cup.
         const spill = Math.max(0,Math.max(0,p.x)-p.d);
-        s.flow = Math.min(.76,1.12*Math.sqrt(spill)*Math.min(1,spill*22));
+        const rawFlow = Math.min(.76,1.12*Math.sqrt(spill)*Math.min(1,spill*22));
+        s.flow = s.blocked ? rawFlow*.06 : rawFlow;
         s.amount = Math.max(0,s.amount-s.flow*t);
         if (s.amount<.0001) s.amount=0;
       }

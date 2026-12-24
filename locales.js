@@ -1035,3 +1035,150 @@ for (const [code, labels] of Object.entries({
     "moreAppsLabel": "ดูแอปอื่นของ TaiOne (เปิดในแท็บใหม่)"
   }
 })) Object.assign(messages[code],labels);
+
+for (const [code, labels] of Object.entries({
+  "en": {
+    "tabClassic": "Classic", "tabWild": "Wild",
+    "bee": "Trapped bee honey", "scorpion": "Live scorpion liquor", "egg": "Raw slimy egg",
+    "octopus": "Ink-squirting octopus", "eyeball": "Staring eyeballs", "roach": "Surprise roach boba",
+    "clock": "Melting clock", "galaxy": "Liquid aurora galaxy", "lava": "Neon lava lamp",
+    "glitch": "Glitch static juice", "fairy": "Trapped glowing fairy", "puffer": "Puffed-up pufferfish",
+    "storm": "Mini thundercloud", "cilantro": "Pure cilantro juice", "duck": "Bath rubber duck", "ice": "All ice cubes"
+  },
+  "zh-TW": {
+    "tabClassic": "經典", "tabWild": "狂想",
+    "bee": "蜂蜜困蜂", "scorpion": "活蠍子藥酒", "egg": "黏稠生雞蛋",
+    "octopus": "噴墨小章魚", "eyeball": "盯著你的眼球", "roach": "小強珍奶彩蛋",
+    "clock": "達利融化時鐘", "galaxy": "液態極光銀河", "lava": "霓虹熔岩燈",
+    "glitch": "Glitch 雜訊汁", "fairy": "瓶中發光小精靈", "puffer": "氣噗噗河豚",
+    "storm": "迷你暴風雨雲", "cilantro": "純香菜汁", "duck": "泡澡黃色小鴨", "ice": "全是冰塊"
+  },
+  "zh-CN": {
+    "tabClassic": "经典", "tabWild": "狂想",
+    "bee": "蜂蜜困蜂", "scorpion": "活蝎子药酒", "egg": "黏稠生鸡蛋",
+    "octopus": "喷墨小章鱼", "eyeball": "盯着你的眼球", "roach": "小强珍奶彩蛋",
+    "clock": "达利融化时钟", "galaxy": "液态极光银河", "lava": "霓虹熔岩灯",
+    "glitch": "Glitch 噪点汁", "fairy": "瓶中发光小精灵", "puffer": "气鼓鼓河豚",
+    "storm": "迷你暴风雨云", "cilantro": "纯香菜汁", "duck": "泡澡黄色小鸭", "ice": "全是冰块"
+  },
+  "ja": {
+    "tabClassic": "定番", "tabWild": "クレイジー",
+    "bee": "ハチ入りはちみつ", "scorpion": "サソリ酒", "egg": "とろとろ生卵",
+    "octopus": "スミ吐き子ダコ", "eyeball": "見つめる目玉", "roach": "ドッキリタピオカ",
+    "clock": "溶ける時計", "galaxy": "オーロラ銀河", "lava": "ネオンラバランプ",
+    "glitch": "グリッチジュース", "fairy": "光る小妖精", "puffer": "ふくらむフグ",
+    "storm": "ミニ雷雲", "cilantro": "パクチー100%汁", "duck": "あわ風呂アヒル", "ice": "氷だけ"
+  },
+  "ko": {
+    "tabClassic": "클래식", "tabWild": "괴짜",
+    "bee": "꿀 속 꿀벌", "scorpion": "전갈 술", "egg": "끈적한 날달걀",
+    "octopus": "먹물 뿜는 문어", "eyeball": "쳐다보는 눈알", "roach": "깜짝 바퀴 버블티",
+    "clock": "녹는 시계", "galaxy": "액체 오로라 은하", "lava": "네온 라바 램프",
+    "glitch": "글리치 주스", "fairy": "갇힌 빛나는 요정", "puffer": "화난 복어",
+    "storm": "미니 폭풍우 구름", "cilantro": "순수 고수 주스", "duck": "목욕 러버덕", "ice": "얼음만 가득"
+  },
+  "es": {
+    "tabClassic": "Clásicas", "tabWild": "Locas",
+    "bee": "Miel con abeja", "scorpion": "Licor de escorpión", "egg": "Huevo crudo viscoso",
+    "octopus": "Pulpo con tinta", "eyeball": "Ojos que te miran", "roach": "Boba sorpresa",
+    "clock": "Reloj derretido", "galaxy": "Galaxia líquida", "lava": "Lámpara de lava",
+    "glitch": "Jugo glitch", "fairy": "Hada atrapada", "puffer": "Pez globo inflado",
+    "storm": "Nube de tormenta", "cilantro": "Jugo puro de cilantro", "duck": "Patito de baño", "ice": "Solo hielo"
+  },
+  "pt": {
+    "tabClassic": "Clássicas", "tabWild": "Malucas",
+    "bee": "Mel com abelha", "scorpion": "Licor de escorpião", "egg": "Ovo cru viscoso",
+    "octopus": "Polvo com tinta", "eyeball": "Olhos te encarando", "roach": "Chá boba surpresa",
+    "clock": "Relógio derretido", "galaxy": "Galáxia líquida", "lava": "Lâmpada de lava",
+    "glitch": "Suco glitch", "fairy": "Fada presa", "puffer": "Baiacu inchado",
+    "storm": "Nuvem de tempestade", "cilantro": "Suco puro de coentro", "duck": "Patinho de banho", "ice": "Só gelo"
+  },
+  "fr": {
+    "tabClassic": "Classiques", "tabWild": "Folles",
+    "bee": "Miel à l’abeille", "scorpion": "Liqueur de scorpion", "egg": "Œuf cru gluant",
+    "octopus": "Poulpe à encre", "eyeball": "Yeux qui fixent", "roach": "Boba surprise",
+    "clock": "Montre molle", "galaxy": "Galaxie liquide", "lava": "Lampe à lave",
+    "glitch": "Jus glitch", "fairy": "Fée prisonnière", "puffer": "Poisson-globe gonflé",
+    "storm": "Nuage d’orage", "cilantro": "Pur jus de coriandre", "duck": "Canard de bain", "ice": "Que des glaçons"
+  },
+  "de": {
+    "tabClassic": "Klassisch", "tabWild": "Verrückt",
+    "bee": "Honig mit Biene", "scorpion": "Skorpion-Likör", "egg": "Rohes glibberiges Ei",
+    "octopus": "Tintenfisch", "eyeball": "Starrende Augen", "roach": "Kakerlaken-Boba",
+    "clock": "Schmelzende Uhr", "galaxy": "Flüssige Galaxie", "lava": "Neon-Lavalampe",
+    "glitch": "Glitch-Saft", "fairy": "Gefangene Fee", "puffer": "Aufgeblähter Kugelfisch",
+    "storm": "Mini-Gewitterwolke", "cilantro": "Purer Koriandersaft", "duck": "Badeente", "ice": "Nur Eiswürfel"
+  },
+  "it": {
+    "tabClassic": "Classiche", "tabWild": "Follie",
+    "bee": "Miele con ape", "scorpion": "Liquore allo scorpione", "egg": "Uovo crudo viscido",
+    "octopus": "Polpo con inchiostro", "eyeball": "Occhi fissi", "roach": "Boba a sorpresa",
+    "clock": "Orologio sciolto", "galaxy": "Galassia liquida", "lava": "Lampada lava",
+    "glitch": "Succo glitch", "fairy": "Fatina intrappolata", "puffer": "Pesce palla gonfio",
+    "storm": "Nuvola di tempesta", "cilantro": "Puro succo di coriandolo", "duck": "Paperella da bagno", "ice": "Solo ghiaccio"
+  },
+  "ru": {
+    "tabClassic": "Классика", "tabWild": "Безумие",
+    "bee": "Мёд с пчелой", "scorpion": "Настойка со скорпионом", "egg": "Сырое скользкое яйцо",
+    "octopus": "Осьминог с чернилами", "eyeball": "Следящие глаза", "roach": "Боба с сюрпризом",
+    "clock": "Тающие часы", "galaxy": "Жидкая галактика", "lava": "Неоновая лава-лампа",
+    "glitch": "Глитч-сок", "fairy": "Светящаяся фея", "puffer": "Раздутая рыба-фугу",
+    "storm": "Грозовая туча", "cilantro": "Чистый сок кинзы", "duck": "Уточка для ванны", "ice": "Только лёд"
+  },
+  "tr": {
+    "tabClassic": "Klasik", "tabWild": "Çılgın",
+    "bee": "Arılı bal", "scorpion": "Akrepli likör", "egg": "Çiğ kaygan yumurta",
+    "octopus": "Mürekkep atan ahtapot", "eyeball": "Bakan gözler", "roach": "Sürpriz boba",
+    "clock": "Eriyen saat", "galaxy": "Sıvı galaksi", "lava": "Neon lav lambası",
+    "glitch": "Glitch suyu", "fairy": "Kafesteki peri", "puffer": "Şişen balon balığı",
+    "storm": "Mini fırtına bulutu", "cilantro": "Saf kişniş suyu", "duck": "Banyo ördeği", "ice": "Sadece buz"
+  },
+  "ar": {
+    "tabClassic": "كلاسيكي", "tabWild": "جنوني",
+    "bee": "عسل بنحلة", "scorpion": "شراب العقرب", "egg": "بيضة نيئة لزجة",
+    "octopus": "أخطبوط يرش الحبر", "eyeball": "عيون تحدق بك", "roach": "بوبا بالمفاجأة",
+    "clock": "ساعة ذائبة", "galaxy": "مجرة سائلة", "lava": "مصباح حمم نيون",
+    "glitch": "عصير غليتش", "fairy": "جنية مضيئة محبوسة", "puffer": "سمكة منتفخة",
+    "storm": "سحابة عاصفة صغيرة", "cilantro": "عصير كزبرة صافي", "duck": "بطة الاستحمام", "ice": "ثلج فقط"
+  },
+  "hi": {
+    "tabClassic": "क्लासिक", "tabWild": "अतरंगी",
+    "bee": "मधुमक्खी वाला शहद", "scorpion": "बिच्छू वाला पेय", "egg": "चिपचिपा कच्चा अंडा",
+    "octopus": "स्याही फेंकता ऑक्टोपस", "eyeball": "घूरती आँखें", "roach": "सरप्राइज़ बोबा",
+    "clock": "पिघलती घड़ी", "galaxy": "तरल आकाशगंगा", "lava": "नियॉन लावा लैंप",
+    "glitch": "ग्लिच जूस", "fairy": "कैद चमकती परी", "puffer": "फूलती पफ़रफ़िश",
+    "storm": "छोटा तूफ़ानी बादल", "cilantro": "शुद्ध धनिया जूस", "duck": "नहाती रबर बत्तख", "ice": "सिर्फ़ बर्फ़"
+  },
+  "bn": {
+    "tabClassic": "ক্লাসিক", "tabWild": "পাগলাটে",
+    "bee": "মৌমাছি-সহ মধু", "scorpion": "বিছে পানীয়", "egg": "পিচ্ছিল কাঁচা ডিম",
+    "octopus": "কালি ছোড়া অক্টোপাস", "eyeball": "তাকিয়ে থাকা চোখ", "roach": "সারপ্রাইজ বোবা",
+    "clock": "গলে যাওয়া ঘড়ি", "galaxy": "তরল ছায়াপথ", "lava": "নিয়ন লাভা ল্যাম্প",
+    "glitch": "গ্লিচ জুস", "fairy": "বন্দি জ্বলন্ত পরী", "puffer": "ফুলে ওঠা পটকা মাছ",
+    "storm": "ছোট ঝড়ো মেঘ", "cilantro": "খাঁটি ধনেপাতা জুস", "duck": "স্নানের রাবার হাঁস", "ice": "শুধু বরফ"
+  },
+  "id": {
+    "tabClassic": "Klasik", "tabWild": "Gokil",
+    "bee": "Madu lebah terjebak", "scorpion": "Minuman kalajengking", "egg": "Telur mentah licin",
+    "octopus": "Gurita semprot tinta", "eyeball": "Bola mata melotot", "roach": "Boba kejutan",
+    "clock": "Jam meleleh", "galaxy": "Galaksi aurora cair", "lava": "Lampu lava neon",
+    "glitch": "Jus glitch", "fairy": "Peri bercahaya", "puffer": "Ikan buntal menggembung",
+    "storm": "Awan badai mini", "cilantro": "Jus ketumbar murni", "duck": "Bebek mandi karet", "ice": "Penuh es batu"
+  },
+  "vi": {
+    "tabClassic": "Cổ điển", "tabWild": "Độc lạ",
+    "bee": "Mật ong kẹt ong", "scorpion": "Rượu bọ cạp sống", "egg": "Trứng sống nhớt",
+    "octopus": "Bạch tuộc phun mực", "eyeball": "Nhãn cầu nhìn chằm", "roach": "Trà sữa bất ngờ",
+    "clock": "Đồng hồ tan chảy", "galaxy": "Ngân hà cực quang", "lava": "Đèn dung nham neon",
+    "glitch": "Nước ép glitch", "fairy": "Tiên phát sáng", "puffer": "Cá nóc phồng to",
+    "storm": "Mây giông tí hon", "cilantro": "Nước ép rau mùi", "duck": "Vịt cao su tắm", "ice": "Toàn đá viên"
+  },
+  "th": {
+    "tabClassic": "คลาสสิก", "tabWild": "สุดเพี้ยน",
+    "bee": "น้ำผึ้งผึ้งติดกับ", "scorpion": "เหล้าแมงป่อง", "egg": "ไข่ดิบหนืด",
+    "octopus": "หมึกพ่นน้ำหมึก", "eyeball": "ลูกตาจ้องเขม็ง", "roach": "ชานมไข่มุกเซอร์ไพรส์",
+    "clock": "นาฬิกาละลาย", "galaxy": "กาแล็กซีแสงเหนือ", "lava": "โคมไฟลาวานีออน",
+    "glitch": "น้ำกลิตช์", "fairy": "ภูตเรืองแสงในแก้ว", "puffer": "ปลาปักเป้าพองตัว",
+    "storm": "เมฆพายุจิ๋ว", "cilantro": "น้ำผักชีล้วน", "duck": "เป็ดยางอาบน้ำ", "ice": "น้ำแข็งล้วน"
+  }
+})) Object.assign(messages[code],labels);

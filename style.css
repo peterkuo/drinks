@@ -36,8 +36,17 @@ main {
   height:var(--h); width:min(var(--w),var(--h) * .76); container-type:inline-size;
   -webkit-user-select:none;user-select:none;
 }
-body:has([data-drink="beer"]),body:has([data-drink="milk"]) { background:linear-gradient(145deg,#fffaf0,#e1d8c9) }
-body:has([data-drink="cola"]),body:has([data-drink="coffee"]) { background:linear-gradient(145deg,#faf5ed,#d5c8be) }
+body:has([data-drink="beer"]),body:has([data-drink="milk"]),body:has([data-drink="bee"]),body:has([data-drink="egg"]),body:has([data-drink="roach"]) { background:linear-gradient(145deg,#fffaf0,#e1d8c9) }
+body:has([data-drink="cola"]),body:has([data-drink="coffee"]),body:has([data-drink="scorpion"]) { background:linear-gradient(145deg,#faf5ed,#d5c8be) }
+body:has([data-drink="octopus"]),body:has([data-drink="puffer"]),body:has([data-drink="duck"]),body:has([data-drink="ice"]) { background:linear-gradient(155deg,#e4f4fa,#c2dfea) }
+body:has([data-drink="eyeball"]),body:has([data-drink="cilantro"]) { background:linear-gradient(155deg,#e6f3ea,#c8dfd0) }
+body:has([data-drink="clock"]) { background:linear-gradient(155deg,#eef0f4,#cfd4dc) }
+body:has([data-drink="galaxy"]),body:has([data-drink="lava"]),body:has([data-drink="glitch"]),body:has([data-drink="fairy"]),body:has([data-drink="storm"]) { background:radial-gradient(ellipse at 35% 15%,#252242,#0f1122 72%,#070812) }
+main[data-dark] header button { color:rgba(232,244,248,.75) }
+main[data-dark] header svg { filter:drop-shadow(0 0 2px #00000099) }
+main[data-dark] header button:active, main[data-dark] header button:focus-visible, main[data-dark] header button:hover { color:#fff; background:#ffffff26 }
+main[data-dark] .release { color:#e2f0f5e0; text-shadow:0 0 4px #000000b0 }
+main[data-dark] .release .byline { color:#c8dce3b8 }
 #cup { display:block; width:100%; height:100%; touch-action:none; cursor:grab; -webkit-touch-callout:none }
 #cup:active { cursor:grabbing }
 button, select, a { -webkit-tap-highlight-color:transparent; touch-action:manipulation; cursor:pointer; font:inherit; color:inherit }
@@ -140,6 +149,9 @@ pre { white-space:pre-wrap;overflow-wrap:anywhere }
 #picker form { margin-inline:8px; padding:8px 0 4px; background:#f9fcfb }
 #picker h2 { font-size:18px }
 #picker form button { background:none }
+#pickerTabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:4px; margin:0 4px 8px; border-radius:14px; background:#e7f0ef; position:sticky; top:52px; z-index:1 }
+#pickerTabs button { min-height:40px; border-radius:10px; font-size:15px; font-weight:600; color:#335156 }
+#pickerTabs button[aria-selected=true] { background:#fff; color:#183438; box-shadow:0 2px 6px #1231381a }
 #drinks button { display:flex; justify-content:start; text-align:start; width:100%; gap:12px; padding:6px 12px; border-radius:12px; font-size:16px; font-weight:550 }
 #drinks button[aria-pressed=true] { background:#e4efed }
 #drinks button[aria-pressed=true]::after { content:'✓'; margin-inline-start:auto }

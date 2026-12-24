@@ -3,7 +3,10 @@
 const el=id=>document.getElementById(id);
 const cup=el('cup'), main=document.querySelector('main'), language=el('language');
 const picker=el('picker'), guide=el('guideBox'), motion=el('motion');
-const drinks=['water','beer','cola','coffee','milk'];
+const classicDrinks=['water','beer','cola','coffee','milk'];
+const wildDrinks=['bee','scorpion','egg','octopus','eyeball','roach','clock','galaxy','lava','glitch','fairy','puffer','storm','cilantro','duck','ice'];
+const drinks=[...classicDrinks,...wildDrinks];
+const darkDrinks=new Set(['galaxy','lava','glitch','fairy','storm']);
 const storageKey='webDrinks.language';
 let choice=matchLanguage(new URLSearchParams(location.search).get('lang'));
 let soundOn=true,kind='water',t,noticeTimer;
@@ -74,26 +77,39 @@ window.addEventListener('languagechange',()=>{if(!choice)translate()});
 
 function refill(){
   if(s.filling)return;
-  if(s.amount>=Liquid.full-.001){
+  if(s.amount>=Liquid.full-.001 && kind!=='octopus' && kind!=='ice'){
     s.stir=.6;
     return;
   }
   // Set the cup upright while a fresh serving pours in.
+  if(kind==='ice')s.amount=0;
   s.filling=true;s.stir=.32;
   el('refill').classList.add('busy');
   setTimeout(()=>el('refill').classList.remove('busy'),980);
 }
 el('refill').onclick=refill;
+let activeTab='classic';
+function showTab(tab){
+  activeTab=tab;
+  for(const btn of el('pickerTabs').children)btn.setAttribute('aria-selected',String(btn.dataset.tab===tab));
+  for(const b of el('drinks').children)b.hidden=b.dataset.group!==tab;
+}
+for(const btn of el('pickerTabs').children)btn.onclick=()=>showTab(btn.dataset.tab);
+function syncTheme(){
+  main.dataset.drink=kind;
+  main.toggleAttribute('data-dark',darkDrinks.has(kind));
+}
 for(const type of drinks){
   const b=document.createElement('button'),icon=document.createElement('canvas'),name=document.createElement('span');
   icon.width=76;icon.height=88;icon.setAttribute('aria-hidden','true');
   Glass.miniature(icon,type);
-  b.dataset.kind=type;name.dataset.text=type;
+  b.dataset.kind=type;b.dataset.group=classicDrinks.includes(type)?'classic':'wild';
+  name.dataset.text=type;
   b.append(icon,name);el('drinks').append(b);
   b.onclick=()=>{
     picker.close();
     if(type===kind)return;
-    kind=type;remember('drink',kind);main.dataset.drink=kind;
+    kind=type;remember('drink',kind);syncTheme();
     Object.assign(s,Liquid.create(),{amount:0});
     view.resize(kind);label();refill();
   };
@@ -139,10 +155,11 @@ function positionPicker(){
 }
 el('pick').onclick=()=>{
   resetInput();
+  showTab(classicDrinks.includes(kind)?'classic':'wild');
   positionPicker();
   picker.showModal();
   el('pick').setAttribute('aria-expanded','true');
-  picker.querySelector('[aria-pressed=true]').focus();
+  picker.querySelector('[aria-pressed=true]')?.focus();
 };
 picker.onclose=()=>el('pick').setAttribute('aria-expanded','false');
 screen.orientation?.addEventListener?.('change',orient);
@@ -303,8 +320,8 @@ function draw(now){
     if(enabled&&settings.armed&&now-lastSample>450){
       resetInput();showMotion('upright');
     }
-    // Let quiet glasses rest at 24 fps. Interactions resume at display speed.
-    const quiet=!drag&&!key&&!s.filling&&!s.flow&&force<.01&&s.stir<.01&&
+    // Let quiet classic glasses rest at 24 fps. Active or animated wild cups run full speed.
+    const quiet=classicDrinks.includes(kind)&&!drag&&!key&&!s.filling&&!s.flow&&force<.01&&s.stir<.01&&
       Math.abs(s.angle-target)<.002&&Math.abs(s.speed)<.005&&s.wave<.004;
     if(quiet&&tick&&now-tick<40){requestAnimationFrame(draw);return}
     const dt=tick?Math.min(.08,(now-tick)/1000):0;
@@ -313,12 +330,12 @@ function draw(now){
     Liquid.step(s,dt,view.aspect,angle,force);
     force*=Math.exp(-dt*8);
     const impact=view.render(s,dt);
-    audio.step(s,kind,impact);
+    audio.step(s,kind,impact,view.fx);
     main.classList.toggle('pouring',s.flow>.006&&!s.filling);
   }
   requestAnimationFrame(draw);
 }
-translate(); main.dataset.drink=kind;
+translate(); syncTheme(); showTab(classicDrinks.includes(kind)?'classic':'wild');
 orient();
 view.resize(kind);
 new ResizeObserver(()=>{view.resize(kind);view.render(s,0)}).observe(cup);
