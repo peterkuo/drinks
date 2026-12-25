@@ -1,5 +1,20 @@
 # drinks（飲料杯）接手紀錄
 
+## v015 狂想特飲 16 款寫實照片級升級（2026-12-25）
+
+- **目前進度**：
+  - 全數 16 款狂想特飲（主畫面＋選單縮圖）由幾何向量繪製全面升級為**微距寫實照片級 WebP 貼圖**（新增 `wild-assets.js`，含 20 張原創去背／微距液體 WebP Data URI，總大小 `443.5 KB`；`offline.html` 約 `610 KB`），**經典 5 款維持原樣**。
+  - 保留所有原有物理晃動、傾斜傾倒與專屬互動，並強化光學融合：
+    - `eyeball` 拆為眼白血絲底＋獨立虹膜瞳孔層，傾斜時實時追蹤拿手機者且無重影；
+    - `puffer` 以平靜／鼓脹刺球雙態實拍交叉淡入並卡死杯口；
+    - `roach`、`scorpion`、`bee`、`octopus`、`cilantro` 依浸沒深度自然柔化融入液體；
+    - `bee`/`scorpion`/`galaxy`/`cilantro` 搭配實拍微距液體底紋與圓柱玻璃光影；
+    - `fairy`/`lava` 以 `screen` 混合呈現純粹發光質感；`storm` 換為真實積雨雲＋閃電照亮；`clock` 換為真實融化懷錶＋倒轉指針；`ice` 換為真實透光冰塊。
+  - `index.html`、`sw.js`、`tools/preview.mjs` 均已納管 `wild-assets.js`，零改動相容 `4417` 本機預覽與離線單檔；以 `img.setAttribute('src', uri)` 通過 `verify.mjs` 與 `history.mjs` 靜態安全檢查。
+- **驗證結果**：
+  - `node tools/offline.mjs` 與 `node --test tools/verify.mjs tools/physics.test.mjs tools/history.test.mjs`：**46/46 PASS**。
+  - 無頭 Edge CDP 實測 `1280×800`、`390×844`、全 16 款狂想切換與 `file://offline.html`：0 筆 `console.error`/`pageerror`/失敗請求、0 水平溢位、20 張寫實素材全數載入，並以實拍截圖目視檢核選單、小強珍奶與眼球追蹤效果。
+
 ## v014 狂想特飲 16 款全上（2026-12-25）
 
 - **目前進度**：

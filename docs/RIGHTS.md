@@ -7,6 +7,7 @@
 | 本機 webapp-kit 範本、通用翻譯、快取與工具 | TaiOne，MIT | 改為飲料杯互動、補上各語系，保留授權及著作權聲明 | LICENSE、離線 HTML |
 | 本機 webDice（22e30b7）方向判別、畫面補償、重力感應與狀態翻譯 | TaiOne，MIT | 改寫為飲料杯的感應、選單與安全區對應，保留原授權與著作權聲明 | LICENSE、離線 HTML |
 | webDrinks 程式、文件、飲料翻譯、內嵌 SVG、Canvas 畫面、tools/icons.mjs 圖示及 Web Audio 合成音效 | 本專案原創，TaiOne，MIT | 可商用及再散布，保留授權及著作權聲明 | LICENSE、離線 HTML |
+| 狂想特飲 16 款寫實貼圖與微距液體紋理（`wild-assets.js`，含 WebP Data URI） | 本專案原創 AI 輔助生成並經本機去背壓縮處理，TaiOne，MIT | 可商用及再散布，無第三方圖庫素材；保留授權及著作權聲明 | LICENSE、離線 HTML |
 | 系統字型、瀏覽器與裝置 API | 各裝置提供 | 僅呼叫，無打包字型、音檔、第三方套件或素材 | 不另散布 |
 
 感應資料只用於本機互動，不錄音。儲存語言、飲料和音效偏好，未設定搜尋驗證。測試使用的 Edge 與 Playwright 不隨網站散布。
