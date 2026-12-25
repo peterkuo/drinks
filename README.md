@@ -2,7 +2,7 @@
 
 **[Open Drinking Glass](https://peterkuo.github.io/drinks/)** · [Browse all apps](https://peterkuo.github.io/webApps/)
 
-A virtual glass for iPhone, iPad, Android phones and tablets, and desktop browsers. Pick ice water, beer, cola, a hot Americano or bubble milk tea. Hold the device upright, shake gently or tilt to take a sip. Tap the down arrow at the top to choose a drink. Use ↻ beside it to top up. A full glass ripples when tapped.
+A virtual glass for iPhone, iPad, Android phones and tablets, and desktop browsers. Pick from 5 classics (ice water, beer, cola, hot Americano, bubble milk tea) or 16 photorealistic wild prank drinks. Hold the device upright, shake gently or tilt to take a sip. Tap the down arrow at the top to choose a drink. Use ↻ beside it to top up. A full glass ripples when tapped. Open **?** for the Share link, language switcher, offline download and version history.
 
 ## Page views
 

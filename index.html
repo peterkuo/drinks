@@ -5,7 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#eaf2f2">
-  <meta name="description" content="Shake, tilt and pour five drinks from a virtual glass on your phone or tablet. Play offline or drag to pour on a desktop.">
+  <meta name="description" content="Shake, tilt and pour 21 virtual drinks — 5 classics and 16 photorealistic wild pranks — on your phone, tablet or desktop. Works offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Drinking Glass">
+  <meta property="og:description" content="Shake, tilt and pour 21 virtual drinks — 5 classics and 16 photorealistic wild pranks — on your phone, tablet or desktop. Works offline.">
+  <meta property="og:url" content="https://peterkuo.github.io/drinks/">
+  <meta property="og:image" content="https://peterkuo.github.io/drinks/icons/app-512.png">
   <title>Drinking Glass</title>
   <meta name="apple-mobile-web-app-title" content="Drinking Glass">
   <meta name="application-name" content="Drinking Glass">
@@ -74,11 +79,23 @@
     </div>
     <p id="notice" role="status" dir="auto"></p>
   </main>
+  <aside id="errorBanner" role="alert" dir="auto" hidden>
+    <p id="errorTitle">Something went wrong</p>
+    <p id="errorBody">You can reload or reset saved preferences to recover.</p>
+    <div class="error-actions">
+      <button type="button" id="errorReset">Reset settings</button>
+      <button type="button" id="errorReload">Reload</button>
+    </div>
+  </aside>
   <dialog id="guideBox" aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <button type="button" id="shareBtn" class="share-btn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4.5-7.5L12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+      <span data-text="share">Share</span>
+    </button>
     <label><span data-text="language">Language</span> <select id="language"></select></label>
     <p id="motionGuide" hidden data-text="motionGuide"></p>
     <p id="lockGuide" hidden data-text="lockTip"></p>
@@ -111,6 +128,7 @@
       <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       <a id="moreApps" class="more-apps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">View more apps by TaiOne ↗</a>
     </footer>
+    <div class="toast-slot"><p id="toast" role="status" aria-live="polite" dir="auto"></p></div>
   </dialog>
   <dialog id="picker" aria-labelledby="choices">
     <form method="dialog">

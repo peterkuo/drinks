@@ -1182,3 +1182,97 @@ for (const [code, labels] of Object.entries({
     "storm": "เมฆพายุจิ๋ว", "cilantro": "น้ำผักชีล้วน", "duck": "เป็ดยางอาบน้ำ", "ice": "น้ำแข็งล้วน"
   }
 })) Object.assign(messages[code],labels);
+
+// R053 share action and error recovery strings.
+for (const [code, labels] of Object.entries({
+  "en": {
+    "share": "Share link", "copied": "Link copied", "shareFailed": "Unable to copy. Link: ",
+    "errorTitle": "Something went wrong", "errorBody": "You can reload or reset saved preferences to recover.",
+    "errorReload": "Reload", "errorReset": "Reset settings"
+  },
+  "zh-TW": {
+    "share": "分享連結", "copied": "已複製連結", "shareFailed": "無法自動複製，連結：",
+    "errorTitle": "發生未預期的錯誤", "errorBody": "你可以重新載入，或重設偏好設定以恢復使用。",
+    "errorReload": "重新載入", "errorReset": "重設設定"
+  },
+  "zh-CN": {
+    "share": "分享链接", "copied": "已复制链接", "shareFailed": "无法自动复制，链接：",
+    "errorTitle": "发生未预期的错误", "errorBody": "你可以重新加载，或重置偏好设置以恢复使用。",
+    "errorReload": "重新加载", "errorReset": "重置设置"
+  },
+  "ja": {
+    "share": "リンクを共有", "copied": "リンクをコピーしました", "shareFailed": "コピーできませんでした：",
+    "errorTitle": "予期しないエラーが発生しました", "errorBody": "再読み込みするか、設定をリセットして復旧できます。",
+    "errorReload": "再読み込み", "errorReset": "設定をリセット"
+  },
+  "ko": {
+    "share": "링크 공유", "copied": "링크를 복사했습니다", "shareFailed": "복사할 수 없습니다. 링크: ",
+    "errorTitle": "예기치 않은 오류가 발생했습니다", "errorBody": "새로 고치거나 설정을 초기화해 복구할 수 있습니다.",
+    "errorReload": "새로 고침", "errorReset": "설정 초기화"
+  },
+  "es": {
+    "share": "Compartir enlace", "copied": "Enlace copiado", "shareFailed": "No se pudo copiar. Enlace: ",
+    "errorTitle": "Algo salió mal", "errorBody": "Puedes recargar o restablecer los ajustes guardados.",
+    "errorReload": "Recargar", "errorReset": "Restablecer"
+  },
+  "pt": {
+    "share": "Compartilhar link", "copied": "Link copiado", "shareFailed": "Não foi possível copiar. Link: ",
+    "errorTitle": "Algo deu errado", "errorBody": "Você pode recarregar ou redefinir as preferências salvas.",
+    "errorReload": "Recarregar", "errorReset": "Redefinir"
+  },
+  "fr": {
+    "share": "Partager le lien", "copied": "Lien copié", "shareFailed": "Copie impossible. Lien : ",
+    "errorTitle": "Une erreur est survenue", "errorBody": "Vous pouvez recharger ou réinitialiser les réglages.",
+    "errorReload": "Recharger", "errorReset": "Réinitialiser"
+  },
+  "de": {
+    "share": "Link teilen", "copied": "Link kopiert", "shareFailed": "Kopieren nicht möglich. Link: ",
+    "errorTitle": "Ein Fehler ist aufgetreten", "errorBody": "Lade die Seite neu oder setze die Einstellungen zurück.",
+    "errorReload": "Neu laden", "errorReset": "Zurücksetzen"
+  },
+  "it": {
+    "share": "Condividi link", "copied": "Link copiato", "shareFailed": "Impossibile copiare. Link: ",
+    "errorTitle": "Qualcosa è andato storto", "errorBody": "Puoi ricaricare o ripristinare le preferenze salvate.",
+    "errorReload": "Ricarica", "errorReset": "Ripristina"
+  },
+  "ru": {
+    "share": "Поделиться ссылкой", "copied": "Ссылка скопирована", "shareFailed": "Не удалось скопировать: ",
+    "errorTitle": "Произошла ошибка", "errorBody": "Перезагрузите страницу или сбросьте настройки.",
+    "errorReload": "Перезагрузить", "errorReset": "Сбросить"
+  },
+  "tr": {
+    "share": "Bağlantıyı paylaş", "copied": "Bağlantı kopyalandı", "shareFailed": "Kopyalanamadı. Bağlantı: ",
+    "errorTitle": "Bir sorun oluştu", "errorBody": "Sayfayı yenileyebilir veya ayarları sıfırlayabilirsiniz.",
+    "errorReload": "Yenile", "errorReset": "Ayarları sıfırla"
+  },
+  "ar": {
+    "share": "مشاركة الرابط", "copied": "تم نسخ الرابط", "shareFailed": "تعذر النسخ. الرابط: ",
+    "errorTitle": "حدث خطأ غير متوقع", "errorBody": "يمكنك إعادة التحميل أو إعادة ضبط الإعدادات.",
+    "errorReload": "إعادة تحميل", "errorReset": "إعادة ضبط"
+  },
+  "hi": {
+    "share": "लिंक शेयर करें", "copied": "लिंक कॉपी हो गया", "shareFailed": "कॉपी नहीं हो सका। लिंक: ",
+    "errorTitle": "कुछ गड़बड़ हो गई", "errorBody": "ठीक करने के लिए पुनः लोड करें या सेटिंग रीसेट करें।",
+    "errorReload": "पुनः लोड करें", "errorReset": "सेटिंग रीसेट"
+  },
+  "bn": {
+    "share": "লিঙ্ক শেয়ার করুন", "copied": "লিঙ্ক কপি হয়েছে", "shareFailed": "কপি করা যায়নি। লিঙ্ক: ",
+    "errorTitle": "কিছু সমস্যা হয়েছে", "errorBody": "পুনরায় লোড করুন বা সেটিংস রিসেট করুন।",
+    "errorReload": "পুনরায় লোড", "errorReset": "রিসেট করুন"
+  },
+  "id": {
+    "share": "Bagikan tautan", "copied": "Tautan disalin", "shareFailed": "Gagal menyalin. Tautan: ",
+    "errorTitle": "Terjadi kesalahan", "errorBody": "Muat ulang halaman atau atur ulang preferensi.",
+    "errorReload": "Muat ulang", "errorReset": "Atur ulang"
+  },
+  "vi": {
+    "share": "Chia sẻ liên kết", "copied": "Đã sao chép liên kết", "shareFailed": "Không thể sao chép. Liên kết: ",
+    "errorTitle": "Đã xảy ra lỗi", "errorBody": "Bạn có thể tải lại hoặc đặt lại tùy chọn đã lưu.",
+    "errorReload": "Tải lại", "errorReset": "Đặt lại"
+  },
+  "th": {
+    "share": "แชร์ลิงก์", "copied": "คัดลอกลิงก์แล้ว", "shareFailed": "คัดลอกไม่ได้ ลิงก์: ",
+    "errorTitle": "เกิดข้อผิดพลาด", "errorBody": "ลองโหลดหน้าใหม่หรือรีเซ็ตการตั้งค่าที่บันทึกไว้",
+    "errorReload": "โหลดใหม่", "errorReset": "รีเซ็ตการตั้งค่า"
+  }
+})) Object.assign(messages[code],labels);

@@ -1,5 +1,29 @@
 # drinks（飲料杯）接手紀錄
 
+## v016 R2 規範升級、R053 分享、UI 打磨與 CI（2026-12-25）
+
+- **目前進度**：
+  - **四層知識庫**：將 `docs/KNOWLEDGE.md` 升級為 `webapp-kit` (`d6540e5`) 四層結構（願景／憲法／真人原話 → 給人看的技術真相 → 核心決策與踩坑 → 近期收件區），保留所有既有決策與真人原話，壓縮後約 65 行。
+  - **穩健性底線（防禦性前端）**：
+    - `app.js` 封裝 `readStore`／`remember`／`dropStore`（全包 `try/catch` 且維持字面 `localStorage.getItem/setItem/removeItem(` 以相容 `tools/history.mjs` 封存隔離），並新增 `webDrinks.meta`（`{"schemaVersion":1}`），讀到損毀 JSON 安全降級修復、不白屏。
+    - 新增全域 `window` `error`／`unhandledrejection` 逃生出口（`#errorBanner`，平時 `hidden` 不影響畫面），提供 ≥ 44px 的「重設設定」與「重新載入」自救按鈕（採用 `location.replace(location.href)` 相容 `offline.html` 靜態守門）。
+    - 嚴格零外部執行期 CDN 依賴。
+  - **系列一致性、R053 分享與 UI 打磨**：
+    - 對齊共用 CSS Design Tokens（`--bg`、`--surface`、`--surface-soft`、`--ink`、`--ink-muted`、`--accent`、`--accent-hover`、`--line`、`--radius`、`--tap-min: 44px`）、`:focus-visible`、WCAG AA 對比度（強化 `.release .byline` 與深色模式對比）與 `@media (prefers-reduced-motion: reduce)`。
+    - 修復既有 UI 小缺憾：`#pickerTabs button` 觸控高度由 `40px` 升為 `44px`（`var(--tap-min)`），`sticky top` 由 `52px` 修正為 `56px` 避免捲動時重疊 `#picker form`；將 `#offline` 下載連結打磨為圓角卡片按鈕＋鍵盤提示徽章；改善 `dialog` 內標題與按鈕 hover 回饋。
+    - **R053 分享按鈕（`help-top`）**：置於「？」說明頁頂端顯眼處（守住 `<header>` 5 顆按鍵測試與 `320px` 窄螢幕 0 重疊），優先呼叫 `navigator.share`，不支援時降級複製乾淨正式網址 `https://peterkuo.github.io/drinks/`（不洩漏參數／私密內容），並於 `#guideBox` 頂層顯示零位移、約 `1.8s` 自動淡出的 `#toast`；補齊 18 語系 `share`／`copied`／`shareFailed`／`errorTitle`／`errorBody`／`errorReload`／`errorReset` 文案。
+    - 補齊快捷鍵 `?` 開啟說明（既有 `Esc` 關彈窗、`Ctrl/⌘+S` 下載離線單檔維持不變）。
+    - 補齊 Open Graph（`og:type`、`og:title`、`og:description`、`og:url`、`og:image`）並將 `meta description` 更新為 21 款飲料（5 經典＋16 寫實狂想）。
+  - **GitHub Actions CI 與封存**：
+    - 封存 `v015`（`e7401ed`）至 `history/v015.html` 並更新 `history/index.json`。
+    - 編為 `v016` 並以 `node tools/offline.mjs` 重建 `offline.html`。
+    - `tools/preview.mjs` 匯出 `isAllowedPreviewFile` 並加上主程式執行判斷，新增 `tools/smoke.mjs` 與 `.github/workflows/verify.yml`（靜態測試＋Playwright 桌面／手機／離線煙霧測試＋公開 `main` 部署後查核）。
+- **公開清單同步狀態**：本輪依指示**未修改 `webApps`**，待協調者統一批次同步版號至 `v016`。
+- **驗證結果**：
+  - `node --test tools/verify.mjs`：**32/32 PASS**（涵蓋 `history.test.mjs`、`physics.test.mjs` 與新增 R2 規範測試）。
+  - 無頭 Edge CDP 實測（暫存腳本已刪除）：`1280×800`、`390×844`（`zh-TW`）、`320×568`（`ar` RTL）與 `file:///.../offline.html` 全數通過 — 0 `console.error`／`pageerror`／HTTP ≥ 400／水平溢位／頂列重疊／離線外連；所有觸控按鍵 ≥ 44px；`#pickerTabs` 不重疊表單；`roach` 重整還原、`schemaVersion: 1`、`?` 開說明、分享複製＋零位移 1.8s 淡出 Toast、`Esc` 關彈窗、損毀 JSON 降級修復與逃生出口自救皆 PASS。
+  - 待實機／後續：iPhone/iPad 與 Android 實機感應與原生 `navigator.share` 面板、Mac `⌘S`、GitHub Actions 首次執行結果、以及 18 語系新增文案母語者校對。
+
 ## v015 狂想特飲 16 款寫實照片級升級（2026-12-25）
 
 - **目前進度**：

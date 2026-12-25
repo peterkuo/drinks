@@ -310,3 +310,32 @@ test('one public GoatCounter visit, isolated from private URLs and offline use',
   assert.equal(simulate(entry,false).length,0);
   assert.equal(simulate(entry,true,true).length,0);
 });
+
+test('R2 spec: design tokens, Open Graph, reduced motion, R053 share, error escape hatch and schemaVersion', () => {
+  const html = read('index.html');
+  const css = read('style.css');
+  const app = read('app.js');
+  for (const token of ['--bg:', '--surface:', '--ink:', '--accent:', '--line:', '--radius:', '--tap-min:44px']) {
+    assert.ok(css.includes(token), 'missing CSS token ' + token);
+  }
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(css, /:focus-visible/);
+  assert.match(css, /#pickerTabs button\s*\{[^}]*min-height:var\(--tap-min\)/);
+  for (const prop of ['og:type', 'og:title', 'og:description']) {
+    assert.match(html, new RegExp(`property="${prop}"\\s+content="[^"]+"`));
+  }
+  assert.match(html, /<dialog id="guideBox"[\s\S]*?id="shareBtn"[\s\S]*?id="language"/);
+  assert.match(html, /id="toast" role="status" aria-live="polite"/);
+  assert.match(html, /id="errorBanner" role="alert"[^>]*hidden/);
+  assert.match(app, /schemaVersion/);
+  assert.match(app, /addEventListener\('error'/);
+  assert.match(app, /addEventListener\('unhandledrejection'/);
+  assert.match(app, /navigator\.share/);
+  assert.match(app, /e\.key==='\?'/);
+  assert.doesNotMatch(app, /location\.reload/);
+  for (const [lang, t] of Object.entries(messages)) {
+    for (const key of ['share', 'copied', 'shareFailed', 'errorTitle', 'errorBody', 'errorReload', 'errorReset']) {
+      assert.ok(t[key]?.trim(), `${lang} missing ${key}`);
+    }
+  }
+});

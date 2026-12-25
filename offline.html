@@ -5,7 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#eaf2f2">
-  <meta name="description" content="Shake, tilt and pour five drinks from a virtual glass on your phone or tablet. Play offline or drag to pour on a desktop.">
+  <meta name="description" content="Shake, tilt and pour 21 virtual drinks — 5 classics and 16 photorealistic wild pranks — on your phone, tablet or desktop. Works offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Drinking Glass">
+  <meta property="og:description" content="Shake, tilt and pour 21 virtual drinks — 5 classics and 16 photorealistic wild pranks — on your phone, tablet or desktop. Works offline.">
+  <meta property="og:url" content="https://peterkuo.github.io/drinks/">
+  <meta property="og:image" content="https://peterkuo.github.io/drinks/icons/app-512.png">
   <title>Drinking Glass</title>
   <meta name="apple-mobile-web-app-title" content="Drinking Glass">
   <meta name="application-name" content="Drinking Glass">
@@ -13,9 +18,19 @@
   <style>
 * { box-sizing:border-box }
 :root {
+  --bg:#eaf2f2;
+  --surface:#fbfcfa;
+  --surface-soft:#e9f1f0;
+  --ink:#223739;
+  --ink-muted:#2c4143;
+  --accent:#285855;
+  --accent-hover:#1f4744;
+  --line:rgba(25,56,61,.16);
+  --radius:14px;
+  --tap-min:44px;
   font:16px/1.5 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;
-  color:#223739;
-  background:#eaf2f2;
+  color:var(--ink);
+  background:var(--bg);
   --top-gap:40px;
   --angle:0deg; --w:100vw; --h:100vh;
   --north:env(safe-area-inset-top,0px); --east:env(safe-area-inset-right,0px);
@@ -58,12 +73,12 @@ body:has([data-drink="galaxy"]),body:has([data-drink="lava"]),body:has([data-dri
 main[data-dark] header button { color:rgba(232,244,248,.75) }
 main[data-dark] header svg { filter:drop-shadow(0 0 2px #00000099) }
 main[data-dark] header button:active, main[data-dark] header button:focus-visible, main[data-dark] header button:hover { color:#fff; background:#ffffff26 }
-main[data-dark] .release { color:#e2f0f5e0; text-shadow:0 0 4px #000000b0 }
-main[data-dark] .release .byline { color:#c8dce3b8 }
+main[data-dark] .release { color:#e6f2f6eb; text-shadow:0 0 4px #000000b0 }
+main[data-dark] .release .byline { color:#d4e6ecd9 }
 #cup { display:block; width:100%; height:100%; touch-action:none; cursor:grab; -webkit-touch-callout:none }
 #cup:active { cursor:grabbing }
 button, select, a { -webkit-tap-highlight-color:transparent; touch-action:manipulation; cursor:pointer; font:inherit; color:inherit }
-button { display:inline-flex; align-items:center; justify-content:center; border:0; background:none; padding:0; min-width:44px; min-height:44px; border-radius:50%; transition:transform .12s,background-color .15s }
+button { display:inline-flex; align-items:center; justify-content:center; border:0; background:none; padding:0; min-width:var(--tap-min); min-height:var(--tap-min); border-radius:50%; transition:transform .12s,background-color .15s,border-color .15s }
 button:active { transform:scale(.94) }
 [hidden] { display:none!important }
 :focus-visible { outline:3px solid #2672ab;outline-offset:1px }
@@ -91,7 +106,7 @@ header svg { width:20px; height:20px; filter:drop-shadow(0 0 1.5px #ffffffc9) }
   -webkit-user-select:text; user-select:text; cursor:text;
 }
 #version { font:inherit; letter-spacing:inherit; color:inherit }
-.release .byline { font:inherit; letter-spacing:.01em; color:#35494bb8 }
+.release .byline { font:inherit; letter-spacing:.01em; color:#2c4143cc }
 #pick { width:52px }
 #motion[aria-pressed=true] .off, #motion[aria-pressed=false] .on,
 #sound[aria-pressed=true] .off, #sound[aria-pressed=false] .on { display:none }
@@ -129,24 +144,43 @@ header button:active, header button:focus-visible { color:#1c3436; background:#f
 #notice:empty { display:none }
 #notice.ready { animation:fade-ready .85s ease-in forwards }
 @keyframes fade-ready { 65% { opacity:1 } to { opacity:0 } }
-dialog { color:inherit; background:#fbfcfa; max-width:none; width:min(var(--w) * .92 - var(--left) - var(--right),420px); padding:0 24px 22px; border:none; border-radius:26px; max-height:calc(var(--h) * .92 - var(--top) - var(--bottom)); box-shadow:0 16px 70px #09253735; overscroll-behavior:contain }
+dialog { color:inherit; background:var(--surface); max-width:none; width:min(var(--w) * .92 - var(--left) - var(--right),420px); padding:0 24px 22px; border:none; border-radius:26px; max-height:calc(var(--h) * .92 - var(--top) - var(--bottom)); box-shadow:0 16px 70px #09253735; overscroll-behavior:contain }
 #guideBox { transform:translate(-50%,-50%) rotate(var(--angle)) translate(calc((var(--left) - var(--right)) / 2),calc((var(--top) - var(--bottom)) / 2)) }
 dialog::backdrop { background:#0c222846; backdrop-filter:blur(6px) }
 form,label { display:flex; align-items:center; justify-content:space-between; gap:12px }
-form { position:sticky; top:0; background:#fbfcfa; padding:14px 0 8px; z-index:1 }
+form { position:sticky; top:0; background:var(--surface); padding:14px 0 8px; z-index:2 }
 h2 { font-size:21px; margin:0 }
 form button { font-size:26px; background:#edf1ef; margin-inline-end:-6px }
-h3 { margin:16px 0 0; font-size:16px }
+form button:hover { background:#dfe7e4 }
+.share-btn { width:100%; min-height:var(--tap-min); margin:2px 0 10px; padding:10px 16px; gap:8px; border-radius:var(--radius); background:var(--accent); color:#fff; font-size:15px; font-weight:600; box-shadow:0 2px 10px rgba(40,88,85,.18) }
+.share-btn svg { width:18px; height:18px }
+.share-btn:hover { background:var(--accent-hover) }
+.toast-slot { position:sticky; bottom:12px; height:0; display:flex; justify-content:center; align-items:flex-end; overflow:visible; pointer-events:none; z-index:3 }
+#toast { margin:0; width:max-content; max-width:calc(100% - 12px); padding:9px 16px; border-radius:999px; background:#1b3133f2; color:#fff; font-size:14px; font-weight:500; line-height:1.35; text-align:center; box-shadow:0 8px 24px rgba(9,37,55,.28); opacity:0; visibility:hidden; transform:translateY(6px); transition:opacity .2s ease,transform .2s ease,visibility .2s ease }
+#toast.show { opacity:1; visibility:visible; transform:translateY(0) }
+h3 { margin:16px 0 0; font-size:16px; color:var(--accent) }
 h3 + p { margin-top:4px }
-p { margin:14px 0 }
+p { margin:14px 0; line-height:1.55 }
 label { margin-top:8px;flex-wrap:wrap }
-select,#update { font-size:16px; border:1px solid #476b7030; border-radius:12px; background:#e9f1f0; padding:10px; max-width:100% }
+select,#update { font-size:16px; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface-soft); padding:10px 12px; max-width:100%; min-height:var(--tap-min) }
 #language { min-width:min(7.4rem,100%); white-space:nowrap }
-#update { width:100%; background:#285855; color:white }
-#updateStatus,#offline { display:block; margin-top:14px }
+#update { width:100%; background:var(--accent); color:#fff; font-weight:600; border-color:transparent }
+#update:hover:not(:disabled) { background:var(--accent-hover) }
+#update:disabled { opacity:.68; cursor:default }
+#updateStatus { display:block; margin-top:14px }
+#offline { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:14px; min-height:var(--tap-min); padding:10px 14px; border-radius:var(--radius); background:var(--surface-soft); border:1px solid var(--line); color:var(--ink); font-weight:550; text-decoration:none; transition:background-color .15s,border-color .15s }
+#offline:hover { background:#dde9e7; border-color:rgba(25,56,61,.28) }
+#offline small { font-size:12px; font-weight:500; color:var(--ink-muted); padding:2px 7px; border-radius:8px; background:rgba(255,255,255,.7); border:1px solid var(--line) }
 a { color:#215862; text-underline-offset:3px }
-footer { border-top:1px solid #19383d20; font-size:14px }
-.more-apps { display:flex; align-items:center; width:fit-content; min-height:44px; margin-top:4px }
+footer { border-top:1px solid var(--line); margin-top:16px; padding-top:4px; font-size:14px }
+.more-apps { display:flex; align-items:center; width:fit-content; min-height:var(--tap-min); margin-top:4px }
+#errorBanner { position:fixed; left:50%; bottom:calc(var(--bottom) + 18px); transform:translateX(-50%); z-index:20; width:min(calc(var(--w) - 24px),380px); padding:14px 16px; border-radius:var(--radius); background:var(--surface); color:var(--ink); border:1px solid var(--line); box-shadow:0 12px 36px rgba(9,37,55,.24) }
+#errorBanner p { margin:0 0 6px; font-size:14px }
+#errorTitle { font-weight:700 }
+.error-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:10px }
+.error-actions button { padding:8px 14px; border-radius:10px; font-size:14px; font-weight:600; background:var(--surface-soft); border:1px solid var(--line) }
+#errorReload { background:var(--accent); color:#fff; border-color:transparent }
+#errorReload:hover { background:var(--accent-hover) }
 pre { white-space:pre-wrap;overflow-wrap:anywhere }
 #picker {
   --edge: max(12px,var(--left),var(--right));
@@ -162,10 +196,11 @@ pre { white-space:pre-wrap;overflow-wrap:anywhere }
 #picker form { margin-inline:8px; padding:8px 0 4px; background:#f9fcfb }
 #picker h2 { font-size:18px }
 #picker form button { background:none }
-#pickerTabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:4px; margin:0 4px 8px; border-radius:14px; background:#e7f0ef; position:sticky; top:52px; z-index:1 }
-#pickerTabs button { min-height:40px; border-radius:10px; font-size:15px; font-weight:600; color:#335156 }
+#picker form button:hover { background:#e7f0ef }
+#pickerTabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:4px; margin:0 4px 8px; border-radius:var(--radius); background:#e7f0ef; position:sticky; top:56px; z-index:2 }
+#pickerTabs button { min-height:var(--tap-min); border-radius:10px; font-size:15px; font-weight:600; color:#2b494e }
 #pickerTabs button[aria-selected=true] { background:#fff; color:#183438; box-shadow:0 2px 6px #1231381a }
-#drinks button { display:flex; justify-content:start; text-align:start; width:100%; gap:12px; padding:6px 12px; border-radius:12px; font-size:16px; font-weight:550 }
+#drinks button { display:flex; justify-content:start; text-align:start; width:100%; min-height:var(--tap-min); gap:12px; padding:6px 12px; border-radius:var(--radius); font-size:16px; font-weight:550 }
 #drinks button[aria-pressed=true] { background:#e4efed }
 #drinks button[aria-pressed=true]::after { content:'✓'; margin-inline-start:auto }
 #drinks button:hover { background:#d7e9e8 }
@@ -182,8 +217,8 @@ pre { white-space:pre-wrap;overflow-wrap:anywhere }
   :root main, :root[data-short] main { width:var(--w) }
   :root[data-landscape] header { --top-gap:max(28px,var(--h) * .064) }
 }
-@media(prefers-reduced-motion:reduce) {
-  * { transition:none!important;animation:none!important }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:0.01ms!important; animation-iteration-count:1!important; transition-duration:0.01ms!important; scroll-behavior:auto!important }
 }
 
 /* Keep the release chooser inside Help. Allow long labels and large text. */
@@ -233,11 +268,23 @@ pre { white-space:pre-wrap;overflow-wrap:anywhere }
     </div>
     <p id="notice" role="status" dir="auto"></p>
   </main>
+  <aside id="errorBanner" role="alert" dir="auto" hidden>
+    <p id="errorTitle">Something went wrong</p>
+    <p id="errorBody">You can reload or reset saved preferences to recover.</p>
+    <div class="error-actions">
+      <button type="button" id="errorReset">Reset settings</button>
+      <button type="button" id="errorReload">Reload</button>
+    </div>
+  </aside>
   <dialog id="guideBox" aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <button type="button" id="shareBtn" class="share-btn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4.5-7.5L12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+      <span data-text="share">Share</span>
+    </button>
     <label><span data-text="language">Language</span> <select id="language"></select></label>
     <p id="motionGuide" hidden data-text="motionGuide"></p>
     <p id="lockGuide" hidden data-text="lockTip"></p>
@@ -270,6 +317,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
       <a id="moreApps" class="more-apps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">View more apps by TaiOne ↗</a>
     </footer>
+    <div class="toast-slot"><p id="toast" role="status" aria-live="polite" dir="auto"></p></div>
   </dialog>
   <dialog id="picker" aria-labelledby="choices">
     <form method="dialog">
@@ -283,7 +331,7 @@ SOFTWARE.</pre></details>
     <div id="drinks"></div>
   </dialog>
 <script>
-const RELEASE = 'v015';
+const RELEASE = 'v016';
 </script>
 <script>
 'use strict';
@@ -1468,6 +1516,100 @@ for (const [code, labels] of Object.entries({
     "clock": "นาฬิกาละลาย", "galaxy": "กาแล็กซีแสงเหนือ", "lava": "โคมไฟลาวานีออน",
     "glitch": "น้ำกลิตช์", "fairy": "ภูตเรืองแสงในแก้ว", "puffer": "ปลาปักเป้าพองตัว",
     "storm": "เมฆพายุจิ๋ว", "cilantro": "น้ำผักชีล้วน", "duck": "เป็ดยางอาบน้ำ", "ice": "น้ำแข็งล้วน"
+  }
+})) Object.assign(messages[code],labels);
+
+// R053 share action and error recovery strings.
+for (const [code, labels] of Object.entries({
+  "en": {
+    "share": "Share link", "copied": "Link copied", "shareFailed": "Unable to copy. Link: ",
+    "errorTitle": "Something went wrong", "errorBody": "You can reload or reset saved preferences to recover.",
+    "errorReload": "Reload", "errorReset": "Reset settings"
+  },
+  "zh-TW": {
+    "share": "分享連結", "copied": "已複製連結", "shareFailed": "無法自動複製，連結：",
+    "errorTitle": "發生未預期的錯誤", "errorBody": "你可以重新載入，或重設偏好設定以恢復使用。",
+    "errorReload": "重新載入", "errorReset": "重設設定"
+  },
+  "zh-CN": {
+    "share": "分享链接", "copied": "已复制链接", "shareFailed": "无法自动复制，链接：",
+    "errorTitle": "发生未预期的错误", "errorBody": "你可以重新加载，或重置偏好设置以恢复使用。",
+    "errorReload": "重新加载", "errorReset": "重置设置"
+  },
+  "ja": {
+    "share": "リンクを共有", "copied": "リンクをコピーしました", "shareFailed": "コピーできませんでした：",
+    "errorTitle": "予期しないエラーが発生しました", "errorBody": "再読み込みするか、設定をリセットして復旧できます。",
+    "errorReload": "再読み込み", "errorReset": "設定をリセット"
+  },
+  "ko": {
+    "share": "링크 공유", "copied": "링크를 복사했습니다", "shareFailed": "복사할 수 없습니다. 링크: ",
+    "errorTitle": "예기치 않은 오류가 발생했습니다", "errorBody": "새로 고치거나 설정을 초기화해 복구할 수 있습니다.",
+    "errorReload": "새로 고침", "errorReset": "설정 초기화"
+  },
+  "es": {
+    "share": "Compartir enlace", "copied": "Enlace copiado", "shareFailed": "No se pudo copiar. Enlace: ",
+    "errorTitle": "Algo salió mal", "errorBody": "Puedes recargar o restablecer los ajustes guardados.",
+    "errorReload": "Recargar", "errorReset": "Restablecer"
+  },
+  "pt": {
+    "share": "Compartilhar link", "copied": "Link copiado", "shareFailed": "Não foi possível copiar. Link: ",
+    "errorTitle": "Algo deu errado", "errorBody": "Você pode recarregar ou redefinir as preferências salvas.",
+    "errorReload": "Recarregar", "errorReset": "Redefinir"
+  },
+  "fr": {
+    "share": "Partager le lien", "copied": "Lien copié", "shareFailed": "Copie impossible. Lien : ",
+    "errorTitle": "Une erreur est survenue", "errorBody": "Vous pouvez recharger ou réinitialiser les réglages.",
+    "errorReload": "Recharger", "errorReset": "Réinitialiser"
+  },
+  "de": {
+    "share": "Link teilen", "copied": "Link kopiert", "shareFailed": "Kopieren nicht möglich. Link: ",
+    "errorTitle": "Ein Fehler ist aufgetreten", "errorBody": "Lade die Seite neu oder setze die Einstellungen zurück.",
+    "errorReload": "Neu laden", "errorReset": "Zurücksetzen"
+  },
+  "it": {
+    "share": "Condividi link", "copied": "Link copiato", "shareFailed": "Impossibile copiare. Link: ",
+    "errorTitle": "Qualcosa è andato storto", "errorBody": "Puoi ricaricare o ripristinare le preferenze salvate.",
+    "errorReload": "Ricarica", "errorReset": "Ripristina"
+  },
+  "ru": {
+    "share": "Поделиться ссылкой", "copied": "Ссылка скопирована", "shareFailed": "Не удалось скопировать: ",
+    "errorTitle": "Произошла ошибка", "errorBody": "Перезагрузите страницу или сбросьте настройки.",
+    "errorReload": "Перезагрузить", "errorReset": "Сбросить"
+  },
+  "tr": {
+    "share": "Bağlantıyı paylaş", "copied": "Bağlantı kopyalandı", "shareFailed": "Kopyalanamadı. Bağlantı: ",
+    "errorTitle": "Bir sorun oluştu", "errorBody": "Sayfayı yenileyebilir veya ayarları sıfırlayabilirsiniz.",
+    "errorReload": "Yenile", "errorReset": "Ayarları sıfırla"
+  },
+  "ar": {
+    "share": "مشاركة الرابط", "copied": "تم نسخ الرابط", "shareFailed": "تعذر النسخ. الرابط: ",
+    "errorTitle": "حدث خطأ غير متوقع", "errorBody": "يمكنك إعادة التحميل أو إعادة ضبط الإعدادات.",
+    "errorReload": "إعادة تحميل", "errorReset": "إعادة ضبط"
+  },
+  "hi": {
+    "share": "लिंक शेयर करें", "copied": "लिंक कॉपी हो गया", "shareFailed": "कॉपी नहीं हो सका। लिंक: ",
+    "errorTitle": "कुछ गड़बड़ हो गई", "errorBody": "ठीक करने के लिए पुनः लोड करें या सेटिंग रीसेट करें।",
+    "errorReload": "पुनः लोड करें", "errorReset": "सेटिंग रीसेट"
+  },
+  "bn": {
+    "share": "লিঙ্ক শেয়ার করুন", "copied": "লিঙ্ক কপি হয়েছে", "shareFailed": "কপি করা যায়নি। লিঙ্ক: ",
+    "errorTitle": "কিছু সমস্যা হয়েছে", "errorBody": "পুনরায় লোড করুন বা সেটিংস রিসেট করুন।",
+    "errorReload": "পুনরায় লোড", "errorReset": "রিসেট করুন"
+  },
+  "id": {
+    "share": "Bagikan tautan", "copied": "Tautan disalin", "shareFailed": "Gagal menyalin. Tautan: ",
+    "errorTitle": "Terjadi kesalahan", "errorBody": "Muat ulang halaman atau atur ulang preferensi.",
+    "errorReload": "Muat ulang", "errorReset": "Atur ulang"
+  },
+  "vi": {
+    "share": "Chia sẻ liên kết", "copied": "Đã sao chép liên kết", "shareFailed": "Không thể sao chép. Liên kết: ",
+    "errorTitle": "Đã xảy ra lỗi", "errorBody": "Bạn có thể tải lại hoặc đặt lại tùy chọn đã lưu.",
+    "errorReload": "Tải lại", "errorReset": "Đặt lại"
+  },
+  "th": {
+    "share": "แชร์ลิงก์", "copied": "คัดลอกลิงก์แล้ว", "shareFailed": "คัดลอกไม่ได้ ลิงก์: ",
+    "errorTitle": "เกิดข้อผิดพลาด", "errorBody": "ลองโหลดหน้าใหม่หรือรีเซ็ตการตั้งค่าที่บันทึกไว้",
+    "errorReload": "โหลดใหม่", "errorReset": "รีเซ็ตการตั้งค่า"
   }
 })) Object.assign(messages[code],labels);
 </script>
@@ -2756,17 +2898,64 @@ const wildDrinks=['bee','scorpion','egg','octopus','eyeball','roach','clock','ga
 const drinks=[...classicDrinks,...wildDrinks];
 const darkDrinks=new Set(['galaxy','lava','glitch','fairy','storm']);
 const storageKey='webDrinks.language';
+const metaKey='webDrinks.meta';
+const schemaVersion=1;
+const shareUrl='https://peterkuo.github.io/drinks/';
 let choice=matchLanguage(new URLSearchParams(location.search).get('lang'));
-let soundOn=true,kind='water',t,noticeTimer;
-try{
-  choice ||= matchLanguage(localStorage.getItem(storageKey));
-  soundOn=localStorage.getItem('webDrinks.sound')!=='off';
-  const last=localStorage.getItem('webDrinks.drink');
-  if(drinks.includes(last))kind=last;
-}catch{}
+let soundOn=true,kind='water',t,noticeTimer,toastTimer,errShown=false;
+function readStore(key){
+  try{return localStorage.getItem(key)}catch{return null}
+}
 function remember(key,value){
   try{localStorage.setItem('webDrinks.'+key,value)}catch{}
 }
+function dropStore(key){
+  try{localStorage.removeItem(key)}catch{}
+}
+function syncSchema(){
+  const raw=readStore(metaKey);
+  let valid=false;
+  if(raw){
+    try{
+      const parsed=JSON.parse(raw);
+      valid=parsed && typeof parsed==='object' && parsed.schemaVersion===schemaVersion;
+    }catch{valid=false}
+  }
+  if(!valid){
+    try{localStorage.setItem(metaKey,JSON.stringify({schemaVersion}))}catch{}
+  }
+}
+function showEscape(){
+  if(errShown)return;
+  errShown=true;
+  const banner=el('errorBanner');
+  if(!banner)return;
+  if(t){
+    el('errorTitle').textContent=t.errorTitle;
+    el('errorBody').textContent=t.errorBody;
+    el('errorReload').textContent=t.errorReload;
+    el('errorReset').textContent=t.errorReset;
+  }
+  banner.hidden=false;
+}
+window.addEventListener('error',e=>{
+  if(e.message==='Script error.'&&!e.error)return;
+  showEscape();
+});
+window.addEventListener('unhandledrejection',e=>{
+  if(e.reason?.name==='AbortError')return;
+  showEscape();
+});
+el('errorReload').onclick=()=>location.replace(location.href);
+el('errorReset').onclick=()=>{
+  for(const k of [storageKey,'webDrinks.sound','webDrinks.drink',metaKey])dropStore(k);
+  location.replace(location.href);
+};
+syncSchema();
+choice ||= matchLanguage(readStore(storageKey));
+soundOn=readStore('webDrinks.sound')!=='off';
+const lastDrink=readStore('webDrinks.drink');
+if(drinks.includes(lastDrink))kind=lastDrink;
 
 const view=Glass.create(cup), s=Liquid.create();
 const audio=glassAudio(()=>notice('audioNote'));
@@ -2790,6 +2979,41 @@ function label(){
   el('pick').setAttribute('aria-label',t.choose+' · '+t[kind]);
   for(const b of el('drinks').children)b.setAttribute('aria-pressed',String(b.dataset.kind===kind));
 }
+function toast(text,duration=1800){
+  const node=el('toast');
+  if(!node)return;
+  clearTimeout(toastTimer);
+  node.textContent=text;
+  node.classList.add('show');
+  toastTimer=setTimeout(()=>node.classList.remove('show'),duration);
+}
+async function copyText(text){
+  if(navigator.clipboard?.writeText){
+    try{await navigator.clipboard.writeText(text);return true}catch{}
+  }
+  try{
+    const box=document.createElement('textarea');
+    box.value=text;box.setAttribute('readonly','');
+    box.style.position='fixed';box.style.opacity='0';box.style.inset='0 auto auto 0';
+    (guide.open?guide:document.body).append(box);
+    box.select();
+    const ok=document.execCommand('copy');
+    box.remove();
+    return ok;
+  }catch{return false}
+}
+el('shareBtn').onclick=async ()=>{
+  if(typeof navigator.share==='function'){
+    try{
+      await navigator.share({title:document.title,url:shareUrl});
+      return;
+    }catch(err){
+      if(err?.name==='AbortError')return;
+    }
+  }
+  const ok=await copyText(shareUrl);
+  toast(ok?t.copied:t.shareFailed+shareUrl,ok?1800:2800);
+};
 function translate(){
   const code=choice||detectLanguage(navigator.languages,navigator.language);
   t=messages[code];
@@ -2804,16 +3028,18 @@ function translate(){
   }
   el('dismiss').setAttribute('aria-label',t.close);
   el('moreApps').setAttribute('aria-label',t.moreAppsLabel);
+  el('errorTitle').textContent=t.errorTitle;
+  el('errorBody').textContent=t.errorBody;
+  el('errorReload').textContent=t.errorReload;
+  el('errorReset').textContent=t.errorReset;
   cup.setAttribute('aria-label',t.controls);
   for(const node of document.querySelectorAll('[data-text]')) node.textContent=t[node.dataset.text];
   label();showMotion(state);
 }
 language.onchange=()=>{
   choice=matchLanguage(language.value);
-  try{
-    if(choice)localStorage.setItem(storageKey,choice);
-    else localStorage.removeItem(storageKey);
-  }catch{}
+  if(choice)remember('language',choice);
+  else dropStore(storageKey);
   if(location.protocol!=='file:'){
     const url=new URL(location.href);
     url.searchParams.delete('lang');
@@ -2953,6 +3179,17 @@ cup.onlostpointercapture=e=>{
 };
 const arrows={ArrowLeft:-1,ArrowRight:1,ArrowUp:1,ArrowDown:-1};
 window.addEventListener('keydown',e=>{
+  if(e.key==='?'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&
+      !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName||'')){
+    if(!guide.open){
+      e.preventDefault();
+      if(picker.open)picker.close();
+      resetInput();
+      el('motionGuide').hidden=motion.hidden;
+      guide.showModal();
+    }
+    return;
+  }
   if(paused()||e.altKey||e.ctrlKey||e.metaKey||!(e.key in arrows))return;
   e.preventDefault(); if(!e.repeat){key=arrows[e.key];audio.unlock()}
 });
