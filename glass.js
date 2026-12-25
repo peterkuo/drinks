@@ -319,8 +319,13 @@ const Glass = (() => {
             const safeX=s.angle>0?56:344, safeY=h*.45+Math.sin(s.time*26)*14;
             b.vx+=(safeX-b.x)*14*step; b.vy+=(safeY-b.y)*14*step;
             if(Math.random()<step*4)fx.fairy=true;
+            if(tilt>.65 && !s.filling){
+              b.resist=(b.resist||0)+step;
+              if(b.resist>1.45){ b.leaving=Math.sign(s.angle)||1; fx.fairy=true; }
+            }else b.resist=Math.max(0,(b.resist||0)-step*1.5);
           }else{
             b.panic=Math.max(0,b.panic-step*2.5);
+            b.resist=Math.max(0,(b.resist||0)-step*2);
             const tx=200+Math.sin(s.time*2.1)*105, ty=h*.44+Math.cos(s.time*3.2)*h*.18;
             b.vx+=(tx-b.x)*4.5*step; b.vy+=(ty-b.y)*4.5*step;
           }
@@ -339,6 +344,13 @@ const Glass = (() => {
             if(b.calm>2.2)b.puff=Math.max(0,b.puff-step*.75);
           }
           b.r=b.baseR*(1+b.puff*1.45);
+          if(Math.abs(s.angle)>.52 && !s.filling){
+            b.resist=(b.resist||0)+step;
+            if(b.resist>1.35){
+              s.blocked=false; b.leaving=Math.sign(s.angle)||1; fx.puff=true;
+              continue;
+            }
+          }else b.resist=Math.max(0,(b.resist||0)-step*1.8);
           if(b.puff>.55){
             s.blocked=true;
             const plugX=200+Math.sign(s.angle||1)*45*Math.min(1,Math.abs(s.angle));
@@ -350,24 +362,43 @@ const Glass = (() => {
         }
         if(b.role==='octopus'){
           const pouring=Math.abs(s.angle)>.4;
-          if(pouring && s.amount>.05){
-            b.cling=Math.min(1,b.cling+step*2.5);
-            b.vx=(200-b.x)*8; b.vy=(h-b.r-12-b.y)*8;
-            b.x+=b.vx*step; b.y+=b.vy*step; b.a=Math.sin(s.time*16)*.12;
-            if(b.cling>.72 && wild.ink<.2){ wild.ink=1; fx.ink=true; }
-            continue;
-          }else b.cling=Math.max(0,b.cling-step*2);
+          if(pouring && !s.filling){
+            b.resist=(b.resist||0)+step;
+            if(b.resist>1.25){
+              b.leaving=Math.sign(s.angle)||1; fx.ink=true;
+              continue;
+            }
+            if(s.amount>.05){
+              b.cling=Math.min(1,b.cling+step*2.5);
+              b.vx=(200-b.x)*8; b.vy=(h-b.r-12-b.y)*8;
+              b.x+=b.vx*step; b.y+=b.vy*step; b.a=Math.sin(s.time*16)*.12;
+              if(b.cling>.72 && wild.ink<.2){ wild.ink=1; fx.ink=true; }
+              continue;
+            }
+          }else{
+            b.cling=Math.max(0,b.cling-step*2);
+            b.resist=Math.max(0,(b.resist||0)-step*1.8);
+          }
           if(s.stir>.5 && wild.ink<.2){ wild.ink=1; fx.ink=true; }
         }
         if(b.role==='scorpion'){
-          const provoked=s.stir>.35||(s.amount<.4 && s.amount>0);
+          const pouring=Math.abs(s.angle)>.52 && !s.filling;
+          const provoked=s.stir>.35||pouring||(s.amount<.4 && s.amount>0);
           if(provoked){
             if(b.angry<.25){ b.vy-=420; fx.snap=true; }
             b.angry=Math.min(1,b.angry+step*3);
           }else b.angry=Math.max(0,b.angry-step*.8);
+          if(pouring){
+            b.resist=(b.resist||0)+step;
+            if(b.resist>1.2){ b.leaving=Math.sign(s.angle)||1; fx.snap=true; continue; }
+          }else b.resist=Math.max(0,(b.resist||0)-step*1.8);
         }
         if(b.role==='bee'){
           if(s.stir>.2||Math.abs(s.angle)>.35)fx.buzz=true;
+          if(Math.abs(s.angle)>.52 && !s.filling){
+            b.resist=(b.resist||0)+step;
+            if(b.resist>1.2){ b.leaving=Math.sign(s.angle)||1; fx.buzz=true; continue; }
+          }else b.resist=Math.max(0,(b.resist||0)-step*1.8);
           if(s.amount<.08){
             b.stuck=true;
             const wallX=b.x<200?b.r+6:400-b.r-6;
@@ -377,8 +408,9 @@ const Glass = (() => {
         }
         if(b.role==='lava'){
           const targetY=h*(.5+.34*Math.sin(s.time*.55+b.phase));
-          b.vx=(b.vx+step*(Math.sin(s.time*.9+b.phase)*80+s.stir*1800*Math.sin(i*5+s.phase)))*Math.exp(-step*2.5);
-          b.vy=(b.vy+step*((targetY-b.y)*3.5+p.y*220))*Math.exp(-step*2.5);
+          const flowPull=s.flow>.035&&!s.filling?Math.sign(p.x||s.angle||1):0;
+          b.vx=(b.vx+step*(Math.sin(s.time*.9+b.phase)*80+s.stir*1800*Math.sin(i*5+s.phase)+flowPull*900))*Math.exp(-step*2.5);
+          b.vy=(b.vy+step*((targetY-b.y)*3.5+p.y*220-(flowPull?650:0)))*Math.exp(-step*2.5);
           b.x+=b.vx*step; b.y+=b.vy*step; b.a+=step*.5;
           continue;
         }
@@ -430,10 +462,22 @@ const Glass = (() => {
         if(!b.leaving && b.y<h*.38 && Math.random()<dt*2.4)b.leaving=side;
       }
     }
-    // Once the drink runs out, the last solids follow the stream out of the lip (except stubborn critters).
-    const stay=new Set(['bee','fairy','octopus','puffer','scorpion']);
+    // Wild liquid drinks sweep items near the pouring lip straight into the mouth while sipping.
+    const isWild=!['water','beer','cola','coffee','milk'].includes(kind);
+    const critter=new Set(['bee','fairy','octopus','puffer','scorpion']);
+    const pourSide=Math.sign(p.x)||Math.sign(s.angle)||1;
     for(const b of items) {
-      if(s.amount===0 && !s.filling && !b.leaving && !stay.has(b.role) && !dryKinds.has(kind))b.leaving=Math.sign(p.x)||1;
+      if(isWild && !dryKinds.has(kind) && !critter.has(b.role) && !s.filling && !b.leaving && s.flow>.035){
+        // Gentle suction toward the pouring rim while drinking
+        if(b.y<h*.65){
+          const rimX=pourSide>0?385:15;
+          b.vx+=(rimX-b.x)*dt*4.2*Math.min(1,s.flow*6);
+          b.vy+=(-b.y-40)*dt*3.4*Math.min(1,s.flow*6);
+        }
+        const nearLip=b.y<Math.max(h*.3,b.r*2.4) && (pourSide>0?b.x>185:b.x<215);
+        if(nearLip)b.leaving=pourSide;
+      }
+      if(s.amount===0 && !s.filling && !b.leaving && !critter.has(b.role) && !dryKinds.has(kind))b.leaving=pourSide;
       if(!b.leaving)continue;
       const lip=200+180*b.leaving;
       b.x+=(lip-b.x)*Math.min(1,dt*10);
@@ -720,7 +764,7 @@ const Glass = (() => {
   }
   function create(canvas) {
     const c=canvas.getContext('2d'), sprites=Array.from({length:6},(_,i)=>ice(i+29));
-    let h,scale,wall,drink,head,kind,items,margin,wild={ink:0,bolt:0,boltX:200},lastFx={};
+    let h,scale,wall,drink,head,kind,items,fullCount=0,margin,wild={ink:0,bolt:0,boltX:200},lastFx={};
     const rand=random(904);
     const beads=Array.from({length:175},()=>[rand(),rand(),rand(),rand()]);
     function resize(type) {
@@ -734,7 +778,9 @@ const Glass = (() => {
       h=Math.max(88,canvas.height/scale-78*thickness);
       if(kind!==type || !items || Math.abs(h-previous)>100){
         const empty=kind===type && items?.length===0;
-        items=empty?[]:contents(type,h);
+        const fresh=contents(type,h);
+        fullCount=fresh.length;
+        items=empty?[]:fresh;
         if(kind!==type)wild={ink:0,bolt:0,boltX:200};
       }
       else for(const b of items)b.y*=h/previous;
@@ -750,8 +796,9 @@ const Glass = (() => {
       const fx={};
       if(s.filling){
         wild.ink=Math.max(0,wild.ink-dt*1.8);
-        if(!items.length||items.some(b=>b.leaving)){
+        if(items.length<fullCount||items.some(b=>b.leaving)){
           items=contents(kind,h);
+          fullCount=items.length;
           for(const b of items)b.y=Math.max(b.r,h-b.r-(b.y-h*.2)*.7);
         }
       }

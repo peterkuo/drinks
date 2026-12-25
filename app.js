@@ -161,12 +161,12 @@ window.addEventListener('languagechange',()=>{if(!choice)translate()});
 
 function refill(){
   if(s.filling)return;
-  if(s.amount>=Liquid.full-.001 && kind!=='octopus' && kind!=='ice'){
+  if(s.amount>=Liquid.full-.001 && kind!=='octopus' && kind!=='ice' && kind!=='fairy'){
     s.stir=.6;
     return;
   }
   // Set the cup upright while a fresh serving pours in.
-  if(kind==='ice')s.amount=0;
+  if(kind==='ice' || kind==='fairy')s.amount=0;
   s.filling=true;s.stir=.32;
   el('refill').classList.add('busy');
   setTimeout(()=>el('refill').classList.remove('busy'),980);

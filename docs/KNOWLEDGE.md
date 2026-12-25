@@ -44,6 +44,7 @@
 - `2026-12-25`｜狂想特飲 16 款寫實升級（v014–v015）｜以原創去背 WebP 打包為單一 `wild-assets.js`（20 張素材，約 `444 KB`），含眼球雙層追蹤、河豚雙態切換與融化時鐘；經典 5 款維持原樣｜捨棄分散 `assets/*.webp` 以相容既有白名單與離線單檔。
 - `2026-12-25`｜R042 署名與目錄外連（v013）｜頁首採 `<div class="release">` 純文字 `by TaiOne`，「？」底部保留唯一外連 `https://peterkuo.github.io/webApps/`。
 - `2026-12-25`｜R2 規範升級與 UI 打磨（v016）｜導入共用 Design Tokens、`--tap-min: 44px`、Open Graph（含 21 款飲料簡介）、`?` 快捷鍵開說明、R053 `help-top` 分享鍵（優先 `navigator.share`，降級複製正式網址＋1.8s 零位移 Toast）、`webDrinks.meta` `schemaVersion: 1` 安全降級、全域錯誤逃生出口（`#errorBanner`，使用 `location.replace` 避開離線檔限制）、GitHub Actions CI 與 `tools/smoke.mjs`。
+- `2026-12-26`｜狂想特飲「方案 A」倒出進嘴物理（v017）｜液體狂想款（`roach`/`eyeball`/`egg`/`cilantro`/`duck`/`clock`/`galaxy`/`lava`）傾倒時靠近杯口即隨水流滑進嘴，無須等整杯見底；活物（`bee`/`scorpion`/`octopus`/`puffer`/`fairy`）先掙扎 ~1.2～1.45 秒，持續傾倒即失手滑出（`puffer` 同步解除卡口）；補滿按鈕依 `fullCount` 完整還原（含 `fairy`），經典 5 款維持原樣｜捨棄永久鎖在杯內（`stay`），讓惡作劇更有「真的喝下肚」的戲劇效果。
 
 ### 踩坑與解法（防重踩）
 - `2026-12-19`｜`v003` iOS 傾斜未流出且轉向跳回｜改採 `DeviceMotion` 重力校準、停頓 `450 ms` 解除傾倒、`3.5 s` 無資料提示重試。
@@ -53,6 +54,7 @@
 - `2026-12-25`｜`#pickerTabs` 原 `min-height: 40px` 且 `top: 52px` 略蓋住 `#picker form`（56px）｜改為 `min-height: var(--tap-min)` 與 `top: 56px`。
 - `2026-12-25`｜`<dialog>` 內 Toast 若放主頁會被 top layer `::backdrop` 模糊遮擋｜於 `#guideBox` 內採 `position: sticky; bottom: 12px; height: 0;` 零高度錨點，確保繪製於最上層且 0 版面位移。
 - `2026-12-25`｜`320px` 窄螢幕頁首加 `by TaiOne` 後擁擠｜`@container (max-width:360px)` 收緊間距與 `#pick` 寬度（`44px`），維持 5 按鈕 0 重疊。
+- `2026-12-26`｜外層持有單一 App 鎖時直接呼叫 `node tools/publish.mjs`，其內部 `public-directory.mjs` 要求同時鎖 `[app, 'webApps']` 會自我逾時｜解法：完成本機提交並驗收後，先釋放專案鎖再執行 `node tools/publish.mjs`（或僅由 `publish.mjs` 統一鎖定同步）。
 - `2026-12-25`｜Windows 本機 Edge `--headless=new --remote-debugging-port=0` 易直接 exit 0｜改用 `--headless`＋指定空埠＋輪詢 `/json/version` 啟動 CDP 煙霧測試。
 
 ## 📥 第四層：近期討論收件區（待壓縮）

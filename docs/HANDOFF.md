@@ -1,5 +1,17 @@
 # drinks（飲料杯）接手紀錄
 
+## v017 狂想特飲「方案 A」邊喝邊滑進嘴＋活物掙扎失手（2026-12-26）
+
+- **目前進度**：
+  - 依使用者選定的「方案 A」升級 [glass.js](glass.js) 傾倒物理（經典 5 款完全不動）：
+    - **邊喝邊滑進嘴（液體款）**：`roach`、`eyeball`、`egg`、`cilantro`、`duck`、`clock`、`galaxy`、`lava` 在傾倒有水流（`s.flow > 0.035`）且靠近杯口倒出側時，直接受水流微幅牽引並滑出杯口喝進嘴，不再需要等到整杯完全見底。
+    - **活物先掙扎 ~1.2～1.45 秒 → 繼續倒即失手進嘴**：`bee`、`scorpion`、`octopus`、`puffer`（同步解除 `s.blocked` 卡口）與 `fairy` 保留原本招牌抵抗行為，但持續傾斜超過抵抗門檻即失手「啵」一聲滑出杯口；扶正即重置抵抗計時。
+    - **完整補滿還原**：`glass.js` 記錄 `fullCount`，即使只喝掉部分異物或倒出 `fairy`，按補滿（`↻`，同步更新 `app.js` 允許 `fairy` 補滿）皆能完整復原。
+  - 編版 **`v017`** 並以 `node tools/offline.mjs` 重建 `offline.html`。
+- **驗證結果**：
+  - `node --test tools/verify.mjs tools/physics.test.mjs tools/history.test.mjs`：**47/47 PASS**。
+  - 無頭 Edge CDP 實測 `eyeball`、`puffer`、`octopus`、`bee`、`scorpion`、`fairy`、`roach` 持續傾倒與補滿及 `file://offline.html`：0 筆錯誤與失敗請求。
+
 ## v016 R2 規範升級、R053 分享、UI 打磨與 CI（2026-12-25）
 
 - **目前進度**：
