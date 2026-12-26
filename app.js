@@ -2,16 +2,19 @@
 
 const el=id=>document.getElementById(id);
 const cup=el('cup'), main=document.querySelector('main'), language=el('language');
-const picker=el('picker'), guide=el('guideBox'), motion=el('motion');
+const picker=el('picker'), guide=el('guideBox'), motion=el('motion'), emptyActions=el('emptyActions');
 const classicDrinks=['water','beer','cola','coffee','milk'];
 const wildDrinks=['bee','scorpion','egg','octopus','eyeball','roach','clock','galaxy','lava','glitch','fairy','puffer','storm','cilantro','duck','ice'];
 const drinks=[...classicDrinks,...wildDrinks];
+const dryKinds=new Set(['fairy','storm','ice']);
 const darkDrinks=new Set(['galaxy','lava','glitch','fairy','storm']);
 const storageKey='webDrinks.language';
 const metaKey='webDrinks.meta';
 const schemaVersion=1;
 const shareUrl='https://peterkuo.github.io/drinks/';
-let choice=matchLanguage(new URLSearchParams(location.search).get('lang'));
+const urlParams=new URLSearchParams(location.search);
+let choice=matchLanguage(urlParams.get('lang'));
+const requestedDrink=urlParams.get('drink');
 let soundOn=true,kind='water',t,noticeTimer,toastTimer,errShown=false;
 function readStore(key){
   try{return localStorage.getItem(key)}catch{return null}
@@ -65,13 +68,14 @@ syncSchema();
 choice ||= matchLanguage(readStore(storageKey));
 soundOn=readStore('webDrinks.sound')!=='off';
 const lastDrink=readStore('webDrinks.drink');
-if(drinks.includes(lastDrink))kind=lastDrink;
+if(drinks.includes(requestedDrink))kind=requestedDrink;
+else if(drinks.includes(lastDrink))kind=lastDrink;
 
 const view=Glass.create(cup), s=Liquid.create();
 const audio=glassAudio(()=>notice('audioNote'));
 const settings={armed:false,side:1};
-let drag=null, key=0, target=0, force=0, enabled=false, tick=0;
-let lastSample=0, sensorTimer, lastTarget=0;
+let drag=null, tap=null, key=0, target=0, force=0, enabled=false, tick=0;
+let lastSample=0, sensorTimer, lastTarget=0, emptySince=0;
 const paused=()=>document.hidden||picker.open||guide.open;
 el('version').textContent=RELEASE;
 audio.set(soundOn);
@@ -86,16 +90,37 @@ function notice(field,duration=4200){
   if(field)noticeTimer=setTimeout(()=>notice(),duration);
 }
 function label(){
+  el('pickLabel').textContent=t[kind];
   el('pick').setAttribute('aria-label',t.choose+' · '+t[kind]);
+  el('shareBtnLabel').textContent=t.shareDrink+' · '+t[kind];
   for(const b of el('drinks').children)b.setAttribute('aria-pressed',String(b.dataset.kind===kind));
 }
-function toast(text,duration=1800){
-  const node=el('toast');
+function hideMainToast(){
+  const node=el('mainToast');
   if(!node)return;
+  node.classList.remove('show');
+  try{if(node.matches(':popover-open'))node.hidePopover()}catch{}
+}
+function toast(text,duration=1800){
   clearTimeout(toastTimer);
-  node.textContent=text;
-  node.classList.add('show');
-  toastTimer=setTimeout(()=>node.classList.remove('show'),duration);
+  const inDialog=guide.open;
+  const node=el(inDialog?'toast':'mainToast');
+  if(!node)return;
+  if(inDialog){
+    hideMainToast();
+    node.textContent=text;
+    node.classList.add('show');
+    toastTimer=setTimeout(()=>node.classList.remove('show'),duration);
+  }else{
+    el('toast')?.classList.remove('show');
+    node.textContent=text;
+    node.classList.add('show');
+    try{if(typeof node.showPopover==='function'&&!node.matches(':popover-open'))node.showPopover()}catch{}
+    toastTimer=setTimeout(hideMainToast,duration);
+  }
+}
+function currentShareUrl(){
+  return shareUrl+'?drink='+encodeURIComponent(kind);
 }
 async function copyText(text){
   if(navigator.clipboard?.writeText){
@@ -112,18 +137,23 @@ async function copyText(text){
     return ok;
   }catch{return false}
 }
-el('shareBtn').onclick=async ()=>{
+async function shareCurrentDrink(){
+  const url=currentShareUrl();
   if(typeof navigator.share==='function'){
     try{
-      await navigator.share({title:document.title,url:shareUrl});
+      await navigator.share({title:document.title+' · '+t[kind],url});
       return;
     }catch(err){
       if(err?.name==='AbortError')return;
     }
   }
-  const ok=await copyText(shareUrl);
-  toast(ok?t.copied:t.shareFailed+shareUrl,ok?1800:2800);
-};
+  const ok=await copyText(url);
+  toast(ok?t.copied:t.shareFailed+url,ok?1800:2800);
+}
+el('shareBtn').onclick=shareCurrentDrink;
+el('emptyShare').onclick=shareCurrentDrink;
+el('emptyRefill').onclick=()=>refill();
+el('emptyPick').onclick=()=>el('pick').click();
 function translate(){
   const code=choice||detectLanguage(navigator.languages,navigator.language);
   t=messages[code];
@@ -144,6 +174,8 @@ function translate(){
   el('errorReset').textContent=t.errorReset;
   cup.setAttribute('aria-label',t.controls);
   for(const node of document.querySelectorAll('[data-text]')) node.textContent=t[node.dataset.text];
+  el('tabClassic').textContent=`${t.tabClassic} (${classicDrinks.length})`;
+  el('tabWild').textContent=`${t.tabWild} (${wildDrinks.length})`;
   label();showMotion(state);
 }
 language.onchange=()=>{
@@ -167,6 +199,7 @@ function refill(){
   }
   // Set the cup upright while a fresh serving pours in.
   if(kind==='ice' || kind==='fairy')s.amount=0;
+  emptySince=0;emptyActions.hidden=true;
   s.filling=true;s.stir=.32;
   el('refill').classList.add('busy');
   setTimeout(()=>el('refill').classList.remove('busy'),980);
@@ -205,7 +238,7 @@ el('sound').onclick=()=>{
   if(soundOn)audio.unlock();
 };
 function resetInput(){
-  drag=null;key=0;target=0;force=0;lastTarget=0;settings.armed=false;
+  drag=null;tap=null;key=0;target=0;force=0;lastTarget=0;settings.armed=false;
   audio.hush();tick=0;main.classList.remove('pouring');
 }
 // Like webDice, keep sensor readings in the device's portrait frame.
@@ -238,6 +271,7 @@ function positionPicker(){
   picker.style.setProperty('--menu-top',(header.offsetTop+button.offsetTop+button.offsetHeight+4)+'px');
 }
 el('pick').onclick=()=>{
+  el('pick').classList.remove('hint');
   resetInput();
   showTab(classicDrinks.includes(kind)?'classic':'wild');
   positionPicker();
@@ -251,7 +285,8 @@ window.addEventListener('orientationchange',orient);
 window.addEventListener('resize',orient);
 el('help').onclick=()=>{
   resetInput();
-  el('motionGuide').hidden=motion.hidden;
+  el('motionGuideItem').hidden=motion.hidden;
+  el('lockGuideItem').hidden=motion.hidden;
   guide.showModal();
 };
 for(const box of [picker,guide])box.addEventListener('click',e=>{
@@ -264,12 +299,20 @@ document.addEventListener('pointerdown',e=>{
   if(!paused()&& !el('sound').contains(e.target))audio.unlock();
 },{passive:true});
 cup.onpointerdown=e=>{
-  if(drag||e.button!==0||enabled)return;
+  if(drag||e.button!==0)return;
+  if(enabled){
+    tap={id:e.pointerId,x:e.clientX,y:e.clientY,start:performance.now(),moved:false};
+    return;
+  }
   showMotion('off');
   cup.setPointerCapture(e.pointerId);
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:performance.now(),value:0};
 };
 cup.onpointermove=e=>{
+  if(tap&&tap.id===e.pointerId){
+    if(Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8)tap.moved=true;
+    return;
+  }
   if(!drag||drag.id!==e.pointerId)return;
   const {x:dx,y:dy}=Liquid.toCup(e.clientX-drag.x,e.clientY-drag.y,turn);
   const k=Math.min(cup.clientWidth,cup.clientHeight);
@@ -278,13 +321,22 @@ cup.onpointermove=e=>{
   force=Math.max(force,Math.min(1,Math.abs(next-drag.value)*3));
   drag.value=next;
 };
+function triggerTapSplash(e){
+  const r=cup.getBoundingClientRect();
+  const point=Liquid.toCup(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,turn);
+  force=1;s.speed+=point.x<0?-2.85:2.85;s.stir=Math.max(s.stir,.55);
+}
+cup.onpointerup=e=>{
+  if(!tap||tap.id!==e.pointerId)return;
+  if(!tap.moved && performance.now()-tap.start<260)triggerTapSplash(e);
+  tap=null;
+};
+cup.onpointercancel=e=>{
+  if(tap?.id===e.pointerId)tap=null;
+};
 cup.onlostpointercapture=e=>{
   if(drag?.id!==e.pointerId)return;
-  if(Math.abs(drag.value)<.08 && performance.now()-drag.start<320){
-    const r=cup.getBoundingClientRect();
-    const point=Liquid.toCup(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,turn);
-    force=1;s.speed+=point.x<0?-2.85:2.85;
-  }
+  if(Math.abs(drag.value)<.08 && performance.now()-drag.start<320)triggerTapSplash(e);
   drag=null;
 };
 const arrows={ArrowLeft:-1,ArrowRight:1,ArrowUp:1,ArrowDown:-1};
@@ -295,7 +347,8 @@ window.addEventListener('keydown',e=>{
       e.preventDefault();
       if(picker.open)picker.close();
       resetInput();
-      el('motionGuide').hidden=motion.hidden;
+      el('motionGuideItem').hidden=motion.hidden;
+      el('lockGuideItem').hidden=motion.hidden;
       guide.showModal();
     }
     return;
@@ -304,7 +357,7 @@ window.addEventListener('keydown',e=>{
   e.preventDefault(); if(!e.repeat){key=arrows[e.key];audio.unlock()}
 });
 window.addEventListener('keyup',e=>{if(e.key in arrows)key=0});
-window.addEventListener('blur',()=>{drag=null;key=0;audio.hush()});
+window.addEventListener('blur',()=>{drag=null;tap=null;key=0;audio.hush()});
 const setup=el('motionSetup'), start=el('startMotion');
 const hasMotion=!!window.DeviceMotionEvent;
 const sensorAPI=window.DeviceMotionEvent||window.DeviceOrientationEvent;
@@ -322,8 +375,8 @@ function showMotion(next){
   start.disabled=waiting;
   setup.hidden=motion.hidden||ready||state==='off'||state==='blocked';
   el('lockTip').hidden=!lockFailed||waiting;
-  el('lockGuide').hidden=motion.hidden;
-  el('motionGuide').hidden=motion.hidden;
+  el('lockGuideItem').hidden=motion.hidden;
+  el('motionGuideItem').hidden=motion.hidden;
 }
 function watchSignal(){
   clearTimeout(sensorTimer);
@@ -416,8 +469,16 @@ function draw(now){
       resetInput();showMotion('upright');
     }
     // Let quiet classic glasses rest at 24 fps. Active or animated wild cups run full speed.
+    const isEmpty=!s.filling&&!drag&&!key&&(view.empty||(!dryKinds.has(kind)&&s.amount<=.002&&s.flow<=.004));
+    if(isEmpty){
+      if(!emptySince)emptySince=now;
+      if(now-emptySince>=400 && emptyActions.hidden)emptyActions.hidden=false;
+    }else{
+      emptySince=0;
+      if(!emptyActions.hidden)emptyActions.hidden=true;
+    }
     const quiet=classicDrinks.includes(kind)&&!drag&&!key&&!s.filling&&!s.flow&&force<.01&&s.stir<.01&&
-      Math.abs(s.angle-target)<.002&&Math.abs(s.speed)<.005&&s.wave<.004;
+      !(emptySince&&emptyActions.hidden)&&Math.abs(s.angle-target)<.002&&Math.abs(s.speed)<.005&&s.wave<.004;
     if(quiet&&tick&&now-tick<40){requestAnimationFrame(draw);return}
     const dt=tick?Math.min(.08,(now-tick)/1000):0;
     tick=now;
@@ -438,5 +499,8 @@ if(touch){
   motion.hidden=!isSecureContext||!sensorAPI;
   if(motion.hidden)notice('fallback');
   else showMotion('enable');
+}else{
+  notice('desktopHint',2200);
 }
+el('pick').classList.add('hint');
 requestAnimationFrame(draw);

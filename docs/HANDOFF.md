@@ -1,5 +1,24 @@
 # drinks（飲料杯）接手紀錄
 
+## v018 依 docs/REVIEW.md 完成 Top 3 體驗與傳播修繕（2026-12-26）
+
+- **目前進度**：
+  - **Top 1（`?drink=` 整人深連結＋分享帶出當前這杯）**：
+    - `app.js` 啟動時解析 `?drink=<kind>`（21 款合法飲品優先開場，不破壞既有 `localStorage` 偏好機制）。
+    - `#shareBtn` 與空杯 `#emptyShare` 共用 `shareCurrentDrink()`，分享連結帶出 `https://peterkuo.github.io/drinks/?drink=${kind}`，按鈕即時顯示「分享這杯 · <飲品名>」，並於主畫面新增 `popover="manual"` Top Layer `#mainToast`（R098）。
+  - **Top 2（選單鍵 `#pick` 提示＋空杯拇指熱區膠囊＋桌機輕提示）**：
+    - `#pick` 新增 `#pickLabel` 輕量半透明膠囊顯示目前飲品名＋微光提示（`@container (max-width:360px)` 自動隱藏文字維持 `320px` 5 鍵零重疊）；`#pickerTabs` 顯示數量 `經典 (5)`／`狂想 (16)`。
+    - 新增 `#emptyActions`（`↻ 補滿`、`換一杯`、`分享這杯`，均 ≥ `44px` 熱區），於整杯倒空（含 `glass.js` 新增 `view.empty` 支援 `fairy`／`ice`）停頓 `0.4s` 後在杯身下半部拇指熱區浮現，滿杯或補滿時立即隱身。
+    - 桌機端（`!touch`）初次載入於 `#notice` 顯示 `2.2s` 自動淡出輕提示；18 語系補齊 `desktopHint`、`switchDrink`、`shareDrink`。
+  - **Top 3（體感短按輕敲＋`#guideBox` 瘦身與 R034 重點加粗）**：
+    - `app.js` 體感模式（`enabled === true`）放行位移 `< 8px`、時間 `< 260ms` 的短按輕敲（`tap`）以觸發波紋與活物互動，同時維持封鎖長拖曳防誤觸。
+    - `#guideBox` 說明改為帶 `<b>` 關鍵詞的精簡條列（R034），並將 `site.js` 動態注入的 GoatCounter 註記移至 `<footer>`。
+  - 編版 **`v018`**，以 `node tools/offline.mjs` 重建 `offline.html`，同步更新 `tools/verify.mjs` 與 `tools/smoke.mjs`。
+- **驗證結果**：
+  - `node --test tools/verify.mjs`：**32/32 PASS**。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs drinks`：**PASS（0 error, 0 warn）**。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs drinks`：**PASS（5/5 gates）**。
+
 ## v017 狂想特飲「方案 A」邊喝邊滑進嘴＋活物掙扎失手（2026-12-26）
 
 - **目前進度**：

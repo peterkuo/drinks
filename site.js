@@ -98,9 +98,10 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     id: 'Hanya kunjungan halaman daring', vi: 'Chỉ đếm lượt xem trực tuyến', th: 'นับเฉพาะการเข้าชมหน้าออนไลน์'
   };
   function notice() {
-    const status = document.getElementById('updateStatus');
-    if (!status) return;
+    const target = document.querySelector('#guideBox footer') || document.getElementById('updateStatus');
+    if (!target) return;
     const note = document.createElement('small');
+    note.className = 'counter-note';
     note.dir = 'auto';
     note.style.display = 'block';
     note.style.overflowWrap = 'anywhere';
@@ -109,7 +110,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       note.textContent = (labels[lang] || labels.en) + ' · GoatCounter';
     }
     translate();
-    status.after(note);
+    if (target.tagName === 'FOOTER') target.append(note);
+    else target.after(note);
     new MutationObserver(translate).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', notice, {once:true});

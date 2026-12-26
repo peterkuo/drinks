@@ -1276,3 +1276,79 @@ for (const [code, labels] of Object.entries({
     "errorReload": "โหลดใหม่", "errorReset": "รีเซ็ตการตั้งค่า"
   }
 })) Object.assign(messages[code],labels);
+
+// v018 deep-link share, empty-glass pills and desktop hint.
+for (const [code, labels] of Object.entries({
+  "en": {
+    "desktopHint": "Drag or hold an arrow key to pour · Tap to splash",
+    "switchDrink": "Switch drink", "shareDrink": "Share this drink"
+  },
+  "zh-TW": {
+    "desktopHint": "拖曳或按方向鍵傾倒 · 輕點搖晃",
+    "switchDrink": "換一杯", "shareDrink": "分享這杯"
+  },
+  "zh-CN": {
+    "desktopHint": "拖动或按方向键倾倒 · 轻点摇晃",
+    "switchDrink": "换一杯", "shareDrink": "分享这杯"
+  },
+  "ja": {
+    "desktopHint": "ドラッグまたは矢印キーで注ぐ · タップで揺らす",
+    "switchDrink": "別の飲み物", "shareDrink": "この飲み物を共有"
+  },
+  "ko": {
+    "desktopHint": "드래그하거나 방향키로 따르기 · 탭해서 흔들기",
+    "switchDrink": "다른 음료", "shareDrink": "이 음료 공유"
+  },
+  "es": {
+    "desktopHint": "Arrastra o usa las flechas para servir · Toca para agitar",
+    "switchDrink": "Cambiar bebida", "shareDrink": "Compartir esta bebida"
+  },
+  "pt": {
+    "desktopHint": "Arraste ou use as setas para servir · Toque para agitar",
+    "switchDrink": "Trocar bebida", "shareDrink": "Compartilhar esta bebida"
+  },
+  "fr": {
+    "desktopHint": "Glissez ou maintenez une flèche pour verser · Touchez pour agiter",
+    "switchDrink": "Changer de boisson", "shareDrink": "Partager cette boisson"
+  },
+  "de": {
+    "desktopHint": "Ziehen oder Pfeiltaste halten zum Gießen · Tippen zum Schütteln",
+    "switchDrink": "Getränk wechseln", "shareDrink": "Dieses Getränk teilen"
+  },
+  "it": {
+    "desktopHint": "Trascina o tieni una freccia per versare · Tocca per agitare",
+    "switchDrink": "Cambia bevanda", "shareDrink": "Condividi questa bevanda"
+  },
+  "ru": {
+    "desktopHint": "Потяните или удерживайте стрелку · Нажмите для всплеска",
+    "switchDrink": "Другой напиток", "shareDrink": "Поделиться напитком"
+  },
+  "tr": {
+    "desktopHint": "Dökmek için sürükleyin veya ok tuşunu basılı tutun · Çalkalamak için dokunun",
+    "switchDrink": "İçecek değiştir", "shareDrink": "Bu içeceği paylaş"
+  },
+  "ar": {
+    "desktopHint": "اسحب أو اضغط مع الاستمرار على مفتاح سهم للسكب · انقر للرجّ",
+    "switchDrink": "تغيير المشروب", "shareDrink": "مشاركة هذا المشروب"
+  },
+  "hi": {
+    "desktopHint": "डालने के लिए खींचें या एरो की दबाएं · हिलाने के लिए टैप करें",
+    "switchDrink": "ड्रिंक बदलें", "shareDrink": "यह ड्रिंक शेयर करें"
+  },
+  "bn": {
+    "desktopHint": "ঢালতে টানুন বা তীর কী ধরে রাখুন · নাড়াতে ট্যাপ করুন",
+    "switchDrink": "পানীয় বদলান", "shareDrink": "এই পানীয় শেয়ার করুন"
+  },
+  "id": {
+    "desktopHint": "Seret atau tahan tombol panah untuk menuang · Ketuk untuk mengocok",
+    "switchDrink": "Ganti minuman", "shareDrink": "Bagikan minuman ini"
+  },
+  "vi": {
+    "desktopHint": "Kéo hoặc giữ phím mũi tên để rót · Chạm để lắc",
+    "switchDrink": "Đổi đồ uống", "shareDrink": "Chia sẻ món này"
+  },
+  "th": {
+    "desktopHint": "ลากหรือกดปุ่มลูกศรค้างเพื่อเท · แตะเพื่อเขย่า",
+    "switchDrink": "เปลี่ยนเครื่องดื่ม", "shareDrink": "แชร์แก้วนี้"
+  }
+})) Object.assign(messages[code],labels);

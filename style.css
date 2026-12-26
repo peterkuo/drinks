@@ -53,10 +53,15 @@ body:has([data-drink="eyeball"]),body:has([data-drink="cilantro"]) { background:
 body:has([data-drink="clock"]) { background:linear-gradient(155deg,#eef0f4,#cfd4dc) }
 body:has([data-drink="galaxy"]),body:has([data-drink="lava"]),body:has([data-drink="glitch"]),body:has([data-drink="fairy"]),body:has([data-drink="storm"]) { background:radial-gradient(ellipse at 35% 15%,#252242,#0f1122 72%,#070812) }
 main[data-dark] header button { color:rgba(232,244,248,.75) }
+main[data-dark] #pick { background:rgba(255,255,255,.12); border-color:rgba(232,244,248,.2) }
 main[data-dark] header svg { filter:drop-shadow(0 0 2px #00000099) }
 main[data-dark] header button:active, main[data-dark] header button:focus-visible, main[data-dark] header button:hover { color:#fff; background:#ffffff26 }
 main[data-dark] .release { color:#e6f2f6eb; text-shadow:0 0 4px #000000b0 }
 main[data-dark] .release .byline { color:#d4e6ecd9 }
+main[data-dark] .empty-pill { background:rgba(24,36,46,.82); color:#edf7fa; border-color:rgba(232,244,248,.22) }
+main[data-dark] .empty-pill:hover { background:rgba(36,52,66,.92) }
+main[data-dark] .empty-pill.primary { background:#2d7a74; color:#fff; border-color:transparent }
+main[data-dark] .empty-pill.primary:hover { background:#358c85 }
 #cup { display:block; width:100%; height:100%; touch-action:none; cursor:grab; -webkit-touch-callout:none }
 #cup:active { cursor:grabbing }
 button, select, a { -webkit-tap-highlight-color:transparent; touch-action:manipulation; cursor:pointer; font:inherit; color:inherit }
@@ -89,7 +94,19 @@ header svg { width:20px; height:20px; filter:drop-shadow(0 0 1.5px #ffffffc9) }
 }
 #version { font:inherit; letter-spacing:inherit; color:inherit }
 .release .byline { font:inherit; letter-spacing:.01em; color:#2c4143cc }
-#pick { width:52px }
+#pick {
+  width:auto; min-width:44px; max-width:136px; padding:0 9px 0 12px; gap:4px;
+  background:rgba(255,255,255,.34); border:1px solid rgba(25,56,61,.12);
+}
+#pickLabel {
+  font-size:13px; font-weight:600; line-height:1; letter-spacing:.01em;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+#pick.hint { animation:pick-pulse 1.6s ease-in-out 2 }
+@keyframes pick-pulse {
+  0%, 100% { box-shadow:0 0 0 0 rgba(40,88,85,0) }
+  50% { box-shadow:0 0 0 6px rgba(40,88,85,.2) }
+}
 #motion[aria-pressed=true] .off, #motion[aria-pressed=false] .on,
 #sound[aria-pressed=true] .off, #sound[aria-pressed=false] .on { display:none }
 #refill.busy svg { animation:turn .95s ease-out }
@@ -104,7 +121,8 @@ header button:active, header button:focus-visible { color:#1c3436; background:#f
 @container (max-width:360px) {
   header { left:max(3%,var(--left)); right:max(3%,var(--right)); gap:0 }
   .release { font-size:11px; letter-spacing:.01em; margin-inline:0 auto; gap:.25em }
-  #pick { width:44px }
+  #pick { width:44px; padding:0; gap:0; background:none; border-color:transparent }
+  #pickLabel { display:none }
 }
 @container (max-width:330px) {
   header { left:max(2%,var(--left)); right:max(2%,var(--right)) }
@@ -126,6 +144,32 @@ header button:active, header button:focus-visible { color:#1c3436; background:#f
 #notice:empty { display:none }
 #notice.ready { animation:fade-ready .85s ease-in forwards }
 @keyframes fade-ready { 65% { opacity:1 } to { opacity:0 } }
+#emptyActions {
+  position:absolute; left:50%; bottom:calc(var(--bottom) + max(28px,11%));
+  transform:translateX(-50%); width:min(90%,340px);
+  display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px;
+  pointer-events:none; animation:empty-in .28s ease-out;
+}
+@keyframes empty-in { from { opacity:0; transform:translate(-50%,10px) } to { opacity:1; transform:translate(-50%,0) } }
+.empty-pill {
+  pointer-events:auto; min-height:var(--tap-min); padding:9px 15px; gap:6px;
+  border-radius:999px; font-size:14px; font-weight:600; line-height:1.2;
+  background:rgba(251,252,250,.88); color:var(--ink);
+  border:1px solid var(--line); box-shadow:0 6px 20px rgba(14,39,46,.14);
+  backdrop-filter:blur(8px);
+}
+.empty-pill svg { width:17px; height:17px }
+.empty-pill:hover { background:#fff }
+.empty-pill.primary { background:var(--accent); color:#fff; border-color:transparent }
+.empty-pill.primary:hover { background:var(--accent-hover) }
+#mainToast {
+  position:fixed; inset:auto auto calc(var(--bottom) + 20px) 50%; transform:translateX(-50%);
+  margin:0; border:0; padding:9px 16px; border-radius:999px;
+  background:#1b3133f2; color:#fff; font-size:14px; font-weight:500; line-height:1.35;
+  text-align:center; max-width:min(calc(100vw - 24px),360px);
+  box-shadow:0 8px 24px rgba(9,37,55,.28); pointer-events:none; z-index:9999;
+}
+#mainToast:not(:popover-open):not(.show) { display:none }
 dialog { color:inherit; background:var(--surface); max-width:none; width:min(var(--w) * .92 - var(--left) - var(--right),420px); padding:0 24px 22px; border:none; border-radius:26px; max-height:calc(var(--h) * .92 - var(--top) - var(--bottom)); box-shadow:0 16px 70px #09253735; overscroll-behavior:contain }
 #guideBox { transform:translate(-50%,-50%) rotate(var(--angle)) translate(calc((var(--left) - var(--right)) / 2),calc((var(--top) - var(--bottom)) / 2)) }
 dialog::backdrop { background:#0c222846; backdrop-filter:blur(6px) }
@@ -155,6 +199,10 @@ select,#update { font-size:16px; border:1px solid var(--line); border-radius:var
 #offline small { font-size:12px; font-weight:500; color:var(--ink-muted); padding:2px 7px; border-radius:8px; background:rgba(255,255,255,.7); border:1px solid var(--line) }
 a { color:#215862; text-underline-offset:3px }
 footer { border-top:1px solid var(--line); margin-top:16px; padding-top:4px; font-size:14px }
+.counter-note { margin-top:8px; opacity:.72; font-size:12px }
+.guide-tips { list-style:none; padding:0; margin:12px 0 14px; display:flex; flex-direction:column; gap:8px }
+.guide-tips li { margin:0; line-height:1.5; font-size:15px }
+.guide-tips b { color:var(--accent); font-weight:650 }
 .more-apps { display:flex; align-items:center; width:fit-content; min-height:var(--tap-min); margin-top:4px }
 #errorBanner { position:fixed; left:50%; bottom:calc(var(--bottom) + 18px); transform:translateX(-50%); z-index:20; width:min(calc(var(--w) - 24px),380px); padding:14px 16px; border-radius:var(--radius); background:var(--surface); color:var(--ink); border:1px solid var(--line); box-shadow:0 12px 36px rgba(9,37,55,.24) }
 #errorBanner p { margin:0 0 6px; font-size:14px }

@@ -93,14 +93,22 @@ async function runBrowserSmoke() {
       if (check.errVisible) failures.push(`[${vp.name}] errorBanner visible on clean load`);
       if (check.btnCount < 4) failures.push(`[${vp.name}] expected >=4 visible header buttons, got ${check.btnCount}`);
 
-      // Core interaction: picker -> wild tab -> roach -> reload persistence -> '?' shortcut -> share toast -> Esc.
+      // Core interaction: ?drink= deep link -> picker -> wild tab -> roach -> reload persistence -> '?' shortcut -> share toast -> Esc.
       if (vp.name === 'desktop') {
+        await page.goto(url + '?drink=eyeball', { waitUntil: 'networkidle' });
+        const deepDrink = await page.evaluate(() => ({
+          drink: document.querySelector('main')?.dataset.drink,
+          pickText: document.getElementById('pickLabel')?.textContent?.trim()
+        }));
+        if (deepDrink.drink !== 'eyeball') failures.push(`[desktop] ?drink=eyeball expected eyeball, got ${deepDrink.drink}`);
+        if (!deepDrink.pickText) failures.push('[desktop] #pickLabel empty on desktop');
+
         await page.click('#pick');
         await page.click('#tabWild');
         const tabHeight = await page.evaluate(() => document.getElementById('tabWild').getBoundingClientRect().height);
         if (tabHeight < 43.5) failures.push(`[desktop] picker tab height ${tabHeight} < 44`);
         await page.click('[data-kind="roach"]');
-        await page.reload({ waitUntil: 'networkidle' });
+        await page.goto(url, { waitUntil: 'networkidle' });
         const restored = await page.evaluate(() => ({
           drink: document.querySelector('main')?.dataset.drink,
           meta: JSON.parse(localStorage.getItem('webDrinks.meta') || '{}')
@@ -111,14 +119,20 @@ async function runBrowserSmoke() {
         await page.keyboard.press('?');
         const guideOpen = await page.evaluate(() => document.getElementById('guideBox').open);
         if (!guideOpen) failures.push('[desktop] ? shortcut did not open Help');
+        let copiedUrl = '';
         await page.evaluate(() => {
           Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
-          if (navigator.clipboard) navigator.clipboard.writeText = async () => {};
+          window.__copied = '';
+          if (navigator.clipboard) navigator.clipboard.writeText = async (txt) => { window.__copied = txt; };
         });
         await page.click('#shareBtn');
         await page.waitForSelector('#toast.show', { timeout: 2000 }).catch(() => {});
-        const toastOk = await page.evaluate(() => document.getElementById('toast').classList.contains('show'));
-        if (!toastOk) failures.push('[desktop] share fallback toast did not show');
+        const shareCheck = await page.evaluate(() => ({
+          toastOk: document.getElementById('toast').classList.contains('show'),
+          copied: window.__copied || ''
+        }));
+        if (!shareCheck.toastOk) failures.push('[desktop] share fallback toast did not show');
+        if (shareCheck.copied && !shareCheck.copied.endsWith('?drink=roach')) failures.push(`[desktop] share url missing ?drink=roach: ${shareCheck.copied}`);
         await page.keyboard.press('Escape');
         const guideClosed = await page.evaluate(() => !document.getElementById('guideBox').open);
         if (!guideClosed) failures.push('[desktop] Escape did not close Help');

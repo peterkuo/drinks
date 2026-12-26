@@ -58,6 +58,7 @@
     <header>
       <div class="release" dir="ltr"><small id="version"></small> <small class="byline">by TaiOne</small></div>
       <button id="pick" aria-label="Drinks" aria-controls="picker" aria-expanded="false" aria-haspopup="dialog">
+        <span id="pickLabel"></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
       </button>
       <button id="refill" aria-label="Refill">
@@ -78,7 +79,21 @@
       <span id="lockTip" data-text="lockTip"></span>
     </div>
     <p id="notice" role="status" dir="auto"></p>
+    <div id="emptyActions" hidden dir="auto">
+      <button type="button" id="emptyRefill" class="empty-pill primary">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-.5 5.5M20 4.5V10h-5.5"/></svg>
+        <span data-text="refill">Refill</span>
+      </button>
+      <button type="button" id="emptyPick" class="empty-pill">
+        <span data-text="switchDrink">Switch drink</span>
+      </button>
+      <button type="button" id="emptyShare" class="empty-pill">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4.5-7.5L12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+        <span data-text="shareDrink">Share this drink</span>
+      </button>
+    </div>
   </main>
+  <div id="mainToast" role="status" aria-live="polite" dir="auto" popover="manual"></div>
   <aside id="errorBanner" role="alert" dir="auto" hidden>
     <p id="errorTitle">Something went wrong</p>
     <p id="errorBody">You can reload or reset saved preferences to recover.</p>
@@ -94,14 +109,16 @@
     </form>
     <button type="button" id="shareBtn" class="share-btn">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4.5-7.5L12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
-      <span data-text="share">Share</span>
+      <span id="shareBtnLabel" data-text="shareDrink">Share this drink</span>
     </button>
     <label><span data-text="language">Language</span> <select id="language"></select></label>
-    <p id="motionGuide" hidden data-text="motionGuide"></p>
-    <p id="lockGuide" hidden data-text="lockTip"></p>
-    <p data-text="instructions"></p>
-    <p data-text="controls"></p>
-    <p data-text="audioNote"></p>
+    <ul class="guide-tips">
+      <li id="motionGuideItem" hidden><b data-text="motion">Tilt</b> — <span id="motionGuide" data-text="motionGuide"></span></li>
+      <li id="lockGuideItem" hidden><span id="lockGuide" data-text="lockTip"></span></li>
+      <li><b data-text="choose">Drinks</b> — <span data-text="instructions"></span></li>
+      <li><b data-text="refill">Refill</b> — <span data-text="controls"></span></li>
+      <li><b data-text="sound">Sound</b> — <span data-text="audioNote"></span></li>
+    </ul>
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>

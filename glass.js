@@ -1013,7 +1013,7 @@ const Glass = (() => {
       }
       return impact;
     }
-    return {resize,render,get aspect(){return h/400},get fx(){return lastFx}};
+    return {resize,render,get aspect(){return h/400},get fx(){return lastFx},get empty(){return dryKinds.has(kind)?(fullCount>0&&items.length===0):false}};
   }
 
   function miniature(canvas,kind) {
