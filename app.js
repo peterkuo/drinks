@@ -8,8 +8,8 @@ const wildDrinks=['bee','scorpion','egg','octopus','eyeball','roach','clock','ga
 const drinks=[...classicDrinks,...wildDrinks];
 const dryKinds=new Set(['fairy','storm','ice']);
 const darkDrinks=new Set(['galaxy','lava','glitch','fairy','storm']);
-const storageKey='webDrinks.language';
-const metaKey='webDrinks.meta';
+const storageKey='drinks.language';
+const metaKey='drinks.meta';
 const schemaVersion=1;
 const shareUrl='https://peterkuo.github.io/drinks/';
 const urlParams=new URLSearchParams(location.search);
@@ -20,7 +20,7 @@ function readStore(key){
   try{return localStorage.getItem(key)}catch{return null}
 }
 function remember(key,value){
-  try{localStorage.setItem('webDrinks.'+key,value)}catch{}
+  try{localStorage.setItem('drinks.'+key,value)}catch{}
 }
 function dropStore(key){
   try{localStorage.removeItem(key)}catch{}
@@ -61,13 +61,13 @@ window.addEventListener('unhandledrejection',e=>{
 });
 el('errorReload').onclick=()=>location.replace(location.href);
 el('errorReset').onclick=()=>{
-  for(const k of [storageKey,'webDrinks.sound','webDrinks.drink',metaKey])dropStore(k);
+  for(const k of [storageKey,'drinks.sound','drinks.drink',metaKey])dropStore(k);
   location.replace(location.href);
 };
 syncSchema();
 choice ||= matchLanguage(readStore(storageKey));
-soundOn=readStore('webDrinks.sound')!=='off';
-const lastDrink=readStore('webDrinks.drink');
+soundOn=readStore('drinks.sound')!=='off';
+const lastDrink=readStore('drinks.drink');
 if(drinks.includes(requestedDrink))kind=requestedDrink;
 else if(drinks.includes(lastDrink))kind=lastDrink;
 

@@ -1,5 +1,9 @@
 # drinks（飲料杯）接手紀錄
 
+## v019 R114 儲存鍵遷移（基準 v018 `cfbf341`）
+
+- **本輪重點（`v019`）**：`app.js` 儲存鍵前綴由 `webDrinks.*` 遷至 `drinks.*`（同步更新 `tools/smoke.mjs` 斷言）；升版 `v019` 並重建 `offline.html`；`stability-lint` 達 0 error。`history/v*.html` 與 `tools/history.mjs` 既有封存前綴保留以通過 `tools/history.test.mjs`。
+
 ## v018 依 docs/REVIEW.md 完成 Top 3 體驗與傳播修繕（2026-12-26）
 
 - **目前進度**：

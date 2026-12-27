@@ -111,10 +111,10 @@ async function runBrowserSmoke() {
         await page.goto(url, { waitUntil: 'networkidle' });
         const restored = await page.evaluate(() => ({
           drink: document.querySelector('main')?.dataset.drink,
-          meta: JSON.parse(localStorage.getItem('webDrinks.meta') || '{}')
+          meta: JSON.parse(localStorage.getItem('drinks.meta') || '{}')
         }));
         if (restored.drink !== 'roach') failures.push(`[desktop] expected roach after reload, got ${restored.drink}`);
-        if (restored.meta.schemaVersion !== 1) failures.push('[desktop] schemaVersion missing in webDrinks.meta');
+        if (restored.meta.schemaVersion !== 1) failures.push('[desktop] schemaVersion missing in drinks.meta');
 
         await page.keyboard.press('?');
         const guideOpen = await page.evaluate(() => document.getElementById('guideBox').open);
@@ -138,11 +138,11 @@ async function runBrowserSmoke() {
         if (!guideClosed) failures.push('[desktop] Escape did not close Help');
 
         // Corrupt JSON fallback check.
-        await page.evaluate(() => localStorage.setItem('webDrinks.meta', '{bad-json'));
+        await page.evaluate(() => localStorage.setItem('drinks.meta', '{bad-json'));
         await page.reload({ waitUntil: 'networkidle' });
         const recovered = await page.evaluate(() => ({
           errHidden: document.getElementById('errorBanner').hidden,
-          schema: JSON.parse(localStorage.getItem('webDrinks.meta') || '{}').schemaVersion
+          schema: JSON.parse(localStorage.getItem('drinks.meta') || '{}').schemaVersion
         }));
         if (!recovered.errHidden || recovered.schema !== 1) failures.push('[desktop] corrupt JSON did not gracefully recover');
       }
