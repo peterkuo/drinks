@@ -71,15 +71,10 @@ body:has([data-drink="eyeball"]),body:has([data-drink="cilantro"]) { background:
 body:has([data-drink="clock"]) { background:linear-gradient(155deg,#eef0f4,#cfd4dc) }
 body:has([data-drink="galaxy"]),body:has([data-drink="lava"]),body:has([data-drink="glitch"]),body:has([data-drink="fairy"]),body:has([data-drink="storm"]) { background:radial-gradient(ellipse at 35% 15%,#252242,#0f1122 72%,#070812) }
 main[data-dark] header button { color:rgba(232,244,248,.75) }
-main[data-dark] #pick { background:rgba(255,255,255,.12); border-color:rgba(232,244,248,.2) }
 main[data-dark] header svg { filter:drop-shadow(0 0 2px #00000099) }
 main[data-dark] header button:active, main[data-dark] header button:focus-visible, main[data-dark] header button:hover { color:#fff; background:#ffffff26 }
 main[data-dark] .release { color:#e6f2f6eb; text-shadow:0 0 4px #000000b0 }
 main[data-dark] .release .byline { color:#d4e6ecd9 }
-main[data-dark] .empty-pill { background:rgba(24,36,46,.82); color:#edf7fa; border-color:rgba(232,244,248,.22) }
-main[data-dark] .empty-pill:hover { background:rgba(36,52,66,.92) }
-main[data-dark] .empty-pill.primary { background:#2d7a74; color:#fff; border-color:transparent }
-main[data-dark] .empty-pill.primary:hover { background:#358c85 }
 #cup { display:block; width:100%; height:100%; touch-action:none; cursor:grab; -webkit-touch-callout:none }
 #cup:active { cursor:grabbing }
 button, select, a { -webkit-tap-highlight-color:transparent; touch-action:manipulation; cursor:pointer; font:inherit; color:inherit }
@@ -112,19 +107,7 @@ header svg { width:20px; height:20px; filter:drop-shadow(0 0 1.5px #ffffffc9) }
 }
 #version { font:inherit; letter-spacing:inherit; color:inherit }
 .release .byline { font:inherit; letter-spacing:.01em; color:#2c4143cc }
-#pick {
-  width:auto; min-width:44px; max-width:136px; padding:0 9px 0 12px; gap:4px;
-  background:rgba(255,255,255,.34); border:1px solid rgba(25,56,61,.12);
-}
-#pickLabel {
-  font-size:13px; font-weight:600; line-height:1; letter-spacing:.01em;
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-}
-#pick.hint { animation:pick-pulse 1.6s ease-in-out 2 }
-@keyframes pick-pulse {
-  0%, 100% { box-shadow:0 0 0 0 rgba(40,88,85,0) }
-  50% { box-shadow:0 0 0 6px rgba(40,88,85,.2) }
-}
+#pick { width:52px }
 #motion[aria-pressed=true] .off, #motion[aria-pressed=false] .on,
 #sound[aria-pressed=true] .off, #sound[aria-pressed=false] .on { display:none }
 #refill.busy svg { animation:turn .95s ease-out }
@@ -139,8 +122,7 @@ header button:active, header button:focus-visible { color:#1c3436; background:#f
 @container (max-width:360px) {
   header { left:max(3%,var(--left)); right:max(3%,var(--right)); gap:0 }
   .release { font-size:11px; letter-spacing:.01em; margin-inline:0 auto; gap:.25em }
-  #pick { width:44px; padding:0; gap:0; background:none; border-color:transparent }
-  #pickLabel { display:none }
+  #pick { width:44px }
 }
 @container (max-width:330px) {
   header { left:max(2%,var(--left)); right:max(2%,var(--right)) }
@@ -162,24 +144,6 @@ header button:active, header button:focus-visible { color:#1c3436; background:#f
 #notice:empty { display:none }
 #notice.ready { animation:fade-ready .85s ease-in forwards }
 @keyframes fade-ready { 65% { opacity:1 } to { opacity:0 } }
-#emptyActions {
-  position:absolute; left:50%; bottom:calc(var(--bottom) + max(28px,11%));
-  transform:translateX(-50%); width:min(90%,340px);
-  display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px;
-  pointer-events:none; animation:empty-in .28s ease-out;
-}
-@keyframes empty-in { from { opacity:0; transform:translate(-50%,10px) } to { opacity:1; transform:translate(-50%,0) } }
-.empty-pill {
-  pointer-events:auto; min-height:var(--tap-min); padding:9px 15px; gap:6px;
-  border-radius:999px; font-size:14px; font-weight:600; line-height:1.2;
-  background:rgba(251,252,250,.88); color:var(--ink);
-  border:1px solid var(--line); box-shadow:0 6px 20px rgba(14,39,46,.14);
-  backdrop-filter:blur(8px);
-}
-.empty-pill svg { width:17px; height:17px }
-.empty-pill:hover { background:#fff }
-.empty-pill.primary { background:var(--accent); color:#fff; border-color:transparent }
-.empty-pill.primary:hover { background:var(--accent-hover) }
 #mainToast {
   position:fixed; inset:auto auto calc(var(--bottom) + 20px) 50%; transform:translateX(-50%);
   margin:0; border:0; padding:9px 16px; border-radius:999px;
@@ -295,7 +259,6 @@ pre { white-space:pre-wrap;overflow-wrap:anywhere }
     <header>
       <div class="release" dir="ltr"><small id="version"></small> <small class="byline">by TaiOne</small></div>
       <button id="pick" aria-label="Drinks" aria-controls="picker" aria-expanded="false" aria-haspopup="dialog">
-        <span id="pickLabel"></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
       </button>
       <button id="refill" aria-label="Refill">
@@ -316,19 +279,6 @@ pre { white-space:pre-wrap;overflow-wrap:anywhere }
       <span id="lockTip" data-text="lockTip"></span>
     </div>
     <p id="notice" role="status" dir="auto"></p>
-    <div id="emptyActions" hidden dir="auto">
-      <button type="button" id="emptyRefill" class="empty-pill primary">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-.5 5.5M20 4.5V10h-5.5"/></svg>
-        <span data-text="refill">Refill</span>
-      </button>
-      <button type="button" id="emptyPick" class="empty-pill">
-        <span data-text="switchDrink">Switch drink</span>
-      </button>
-      <button type="button" id="emptyShare" class="empty-pill">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4.5-7.5L12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
-        <span data-text="shareDrink">Share this drink</span>
-      </button>
-    </div>
   </main>
   <div id="mainToast" role="status" aria-live="polite" dir="auto" popover="manual"></div>
   <aside id="errorBanner" role="alert" dir="auto" hidden>
@@ -396,7 +346,7 @@ SOFTWARE.</pre></details>
     <div id="drinks"></div>
   </dialog>
 <script>
-const RELEASE = 'v019';
+const RELEASE = 'v020';
 </script>
 <script>
 'use strict';
@@ -3080,11 +3030,10 @@ function glassAudio(warn) {
 
 const el=id=>document.getElementById(id);
 const cup=el('cup'), main=document.querySelector('main'), language=el('language');
-const picker=el('picker'), guide=el('guideBox'), motion=el('motion'), emptyActions=el('emptyActions');
+const picker=el('picker'), guide=el('guideBox'), motion=el('motion');
 const classicDrinks=['water','beer','cola','coffee','milk'];
 const wildDrinks=['bee','scorpion','egg','octopus','eyeball','roach','clock','galaxy','lava','glitch','fairy','puffer','storm','cilantro','duck','ice'];
 const drinks=[...classicDrinks,...wildDrinks];
-const dryKinds=new Set(['fairy','storm','ice']);
 const darkDrinks=new Set(['galaxy','lava','glitch','fairy','storm']);
 const storageKey='drinks.language';
 const metaKey='drinks.meta';
@@ -3153,7 +3102,7 @@ const view=Glass.create(cup), s=Liquid.create();
 const audio=glassAudio(()=>notice('audioNote'));
 const settings={armed:false,side:1};
 let drag=null, tap=null, key=0, target=0, force=0, enabled=false, tick=0;
-let lastSample=0, sensorTimer, lastTarget=0, emptySince=0;
+let lastSample=0, sensorTimer, lastTarget=0;
 const paused=()=>document.hidden||picker.open||guide.open;
 el('version').textContent=RELEASE;
 audio.set(soundOn);
@@ -3168,7 +3117,6 @@ function notice(field,duration=4200){
   if(field)noticeTimer=setTimeout(()=>notice(),duration);
 }
 function label(){
-  el('pickLabel').textContent=t[kind];
   el('pick').setAttribute('aria-label',t.choose+' · '+t[kind]);
   el('shareBtnLabel').textContent=t.shareDrink+' · '+t[kind];
   for(const b of el('drinks').children)b.setAttribute('aria-pressed',String(b.dataset.kind===kind));
@@ -3229,9 +3177,6 @@ async function shareCurrentDrink(){
   toast(ok?t.copied:t.shareFailed+url,ok?1800:2800);
 }
 el('shareBtn').onclick=shareCurrentDrink;
-el('emptyShare').onclick=shareCurrentDrink;
-el('emptyRefill').onclick=()=>refill();
-el('emptyPick').onclick=()=>el('pick').click();
 function translate(){
   const code=choice||detectLanguage(navigator.languages,navigator.language);
   t=messages[code];
@@ -3277,7 +3222,6 @@ function refill(){
   }
   // Set the cup upright while a fresh serving pours in.
   if(kind==='ice' || kind==='fairy')s.amount=0;
-  emptySince=0;emptyActions.hidden=true;
   s.filling=true;s.stir=.32;
   el('refill').classList.add('busy');
   setTimeout(()=>el('refill').classList.remove('busy'),980);
@@ -3349,7 +3293,6 @@ function positionPicker(){
   picker.style.setProperty('--menu-top',(header.offsetTop+button.offsetTop+button.offsetHeight+4)+'px');
 }
 el('pick').onclick=()=>{
-  el('pick').classList.remove('hint');
   resetInput();
   showTab(classicDrinks.includes(kind)?'classic':'wild');
   positionPicker();
@@ -3547,16 +3490,8 @@ function draw(now){
       resetInput();showMotion('upright');
     }
     // Let quiet classic glasses rest at 24 fps. Active or animated wild cups run full speed.
-    const isEmpty=!s.filling&&!drag&&!key&&(view.empty||(!dryKinds.has(kind)&&s.amount<=.002&&s.flow<=.004));
-    if(isEmpty){
-      if(!emptySince)emptySince=now;
-      if(now-emptySince>=400 && emptyActions.hidden)emptyActions.hidden=false;
-    }else{
-      emptySince=0;
-      if(!emptyActions.hidden)emptyActions.hidden=true;
-    }
     const quiet=classicDrinks.includes(kind)&&!drag&&!key&&!s.filling&&!s.flow&&force<.01&&s.stir<.01&&
-      !(emptySince&&emptyActions.hidden)&&Math.abs(s.angle-target)<.002&&Math.abs(s.speed)<.005&&s.wave<.004;
+      Math.abs(s.angle-target)<.002&&Math.abs(s.speed)<.005&&s.wave<.004;
     if(quiet&&tick&&now-tick<40){requestAnimationFrame(draw);return}
     const dt=tick?Math.min(.08,(now-tick)/1000):0;
     tick=now;
@@ -3580,7 +3515,6 @@ if(touch){
 }else{
   notice('desktopHint',2200);
 }
-el('pick').classList.add('hint');
 requestAnimationFrame(draw);
 </script>
 </body>

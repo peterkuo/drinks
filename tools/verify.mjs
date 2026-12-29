@@ -208,7 +208,7 @@ test('compact glass controls stay in the header and the full names stay in the m
   assert.match(header,/id="pick"[^>]*aria-controls="picker"/);
   assert.doesNotMatch(header,/<(?:canvas|img)\b/);
   const pick=header.match(/<button id="pick"[^>]*>([\s\S]*?)<\/button>/)[1];
-  assert.match(pick,/id="pickLabel"/);
+  assert.equal(pick.replace(/<svg\b[\s\S]*?<\/svg>/g,'').trim(), '');
   assert.match(pick,/<svg[^>]*><path [^>]+\/><\/svg>/);
   for(const t of Object.values(messages)){
     for(const key of ['choose','refill','motion','enable','disable','active','retry','waiting','upright','lockTip','sound','help','tabClassic','tabWild','desktopHint','switchDrink','shareDrink','water','beer','cola','coffee','milk','bee','scorpion','egg','octopus','eyeball','roach','clock','galaxy','lava','glitch','fairy','puffer','storm','cilantro','duck','ice']){
@@ -328,7 +328,7 @@ test('R2 spec: design tokens, Open Graph, reduced motion, R053 share, error esca
   assert.match(html, /<dialog id="guideBox"[\s\S]*?id="shareBtn"[\s\S]*?id="language"/);
   assert.match(html, /id="toast" role="status" aria-live="polite"/);
   assert.match(html, /id="mainToast" role="status" aria-live="polite"[^>]*popover="manual"/);
-  assert.match(html, /id="emptyActions" hidden/);
+  assert.doesNotMatch(html, /id="empty(?:Actions|Refill|Pick|Share)"/);
   assert.match(html, /id="errorBanner" role="alert"[^>]*hidden/);
   assert.match(app, /urlParams\.get\('drink'\)/);
   assert.match(app, /'\?drink='\+encodeURIComponent\(kind\)/);
@@ -344,3 +344,5 @@ test('R2 spec: design tokens, Open Graph, reduced motion, R053 share, error esca
     }
   }
 });
+
+import '../tests/constitution.test.mjs';

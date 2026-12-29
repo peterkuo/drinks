@@ -58,7 +58,6 @@
     <header>
       <div class="release" dir="ltr"><small id="version"></small> <small class="byline">by TaiOne</small></div>
       <button id="pick" aria-label="Drinks" aria-controls="picker" aria-expanded="false" aria-haspopup="dialog">
-        <span id="pickLabel"></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
       </button>
       <button id="refill" aria-label="Refill">
@@ -79,19 +78,6 @@
       <span id="lockTip" data-text="lockTip"></span>
     </div>
     <p id="notice" role="status" dir="auto"></p>
-    <div id="emptyActions" hidden dir="auto">
-      <button type="button" id="emptyRefill" class="empty-pill primary">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-.5 5.5M20 4.5V10h-5.5"/></svg>
-        <span data-text="refill">Refill</span>
-      </button>
-      <button type="button" id="emptyPick" class="empty-pill">
-        <span data-text="switchDrink">Switch drink</span>
-      </button>
-      <button type="button" id="emptyShare" class="empty-pill">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4.5-7.5L12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
-        <span data-text="shareDrink">Share this drink</span>
-      </button>
-    </div>
   </main>
   <div id="mainToast" role="status" aria-live="polite" dir="auto" popover="manual"></div>
   <aside id="errorBanner" role="alert" dir="auto" hidden>

@@ -98,10 +98,11 @@ async function runBrowserSmoke() {
         await page.goto(url + '?drink=eyeball', { waitUntil: 'networkidle' });
         const deepDrink = await page.evaluate(() => ({
           drink: document.querySelector('main')?.dataset.drink,
-          pickText: document.getElementById('pickLabel')?.textContent?.trim()
+          pickText: document.getElementById('pick').getAttribute('aria-label'),
+          clutter: document.getElementById('pick').innerText.trim() || !!document.querySelector('#emptyActions')
         }));
         if (deepDrink.drink !== 'eyeball') failures.push(`[desktop] ?drink=eyeball expected eyeball, got ${deepDrink.drink}`);
-        if (!deepDrink.pickText) failures.push('[desktop] #pickLabel empty on desktop');
+        if (!deepDrink.pickText || deepDrink.clutter) failures.push('[desktop] expected an accessible arrow and an unobstructed cup');
 
         await page.click('#pick');
         await page.click('#tabWild');

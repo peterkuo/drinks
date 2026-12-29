@@ -2,11 +2,10 @@
 
 const el=id=>document.getElementById(id);
 const cup=el('cup'), main=document.querySelector('main'), language=el('language');
-const picker=el('picker'), guide=el('guideBox'), motion=el('motion'), emptyActions=el('emptyActions');
+const picker=el('picker'), guide=el('guideBox'), motion=el('motion');
 const classicDrinks=['water','beer','cola','coffee','milk'];
 const wildDrinks=['bee','scorpion','egg','octopus','eyeball','roach','clock','galaxy','lava','glitch','fairy','puffer','storm','cilantro','duck','ice'];
 const drinks=[...classicDrinks,...wildDrinks];
-const dryKinds=new Set(['fairy','storm','ice']);
 const darkDrinks=new Set(['galaxy','lava','glitch','fairy','storm']);
 const storageKey='drinks.language';
 const metaKey='drinks.meta';
@@ -75,7 +74,7 @@ const view=Glass.create(cup), s=Liquid.create();
 const audio=glassAudio(()=>notice('audioNote'));
 const settings={armed:false,side:1};
 let drag=null, tap=null, key=0, target=0, force=0, enabled=false, tick=0;
-let lastSample=0, sensorTimer, lastTarget=0, emptySince=0;
+let lastSample=0, sensorTimer, lastTarget=0;
 const paused=()=>document.hidden||picker.open||guide.open;
 el('version').textContent=RELEASE;
 audio.set(soundOn);
@@ -90,7 +89,6 @@ function notice(field,duration=4200){
   if(field)noticeTimer=setTimeout(()=>notice(),duration);
 }
 function label(){
-  el('pickLabel').textContent=t[kind];
   el('pick').setAttribute('aria-label',t.choose+' · '+t[kind]);
   el('shareBtnLabel').textContent=t.shareDrink+' · '+t[kind];
   for(const b of el('drinks').children)b.setAttribute('aria-pressed',String(b.dataset.kind===kind));
@@ -151,9 +149,6 @@ async function shareCurrentDrink(){
   toast(ok?t.copied:t.shareFailed+url,ok?1800:2800);
 }
 el('shareBtn').onclick=shareCurrentDrink;
-el('emptyShare').onclick=shareCurrentDrink;
-el('emptyRefill').onclick=()=>refill();
-el('emptyPick').onclick=()=>el('pick').click();
 function translate(){
   const code=choice||detectLanguage(navigator.languages,navigator.language);
   t=messages[code];
@@ -199,7 +194,6 @@ function refill(){
   }
   // Set the cup upright while a fresh serving pours in.
   if(kind==='ice' || kind==='fairy')s.amount=0;
-  emptySince=0;emptyActions.hidden=true;
   s.filling=true;s.stir=.32;
   el('refill').classList.add('busy');
   setTimeout(()=>el('refill').classList.remove('busy'),980);
@@ -271,7 +265,6 @@ function positionPicker(){
   picker.style.setProperty('--menu-top',(header.offsetTop+button.offsetTop+button.offsetHeight+4)+'px');
 }
 el('pick').onclick=()=>{
-  el('pick').classList.remove('hint');
   resetInput();
   showTab(classicDrinks.includes(kind)?'classic':'wild');
   positionPicker();
@@ -469,16 +462,8 @@ function draw(now){
       resetInput();showMotion('upright');
     }
     // Let quiet classic glasses rest at 24 fps. Active or animated wild cups run full speed.
-    const isEmpty=!s.filling&&!drag&&!key&&(view.empty||(!dryKinds.has(kind)&&s.amount<=.002&&s.flow<=.004));
-    if(isEmpty){
-      if(!emptySince)emptySince=now;
-      if(now-emptySince>=400 && emptyActions.hidden)emptyActions.hidden=false;
-    }else{
-      emptySince=0;
-      if(!emptyActions.hidden)emptyActions.hidden=true;
-    }
     const quiet=classicDrinks.includes(kind)&&!drag&&!key&&!s.filling&&!s.flow&&force<.01&&s.stir<.01&&
-      !(emptySince&&emptyActions.hidden)&&Math.abs(s.angle-target)<.002&&Math.abs(s.speed)<.005&&s.wave<.004;
+      Math.abs(s.angle-target)<.002&&Math.abs(s.speed)<.005&&s.wave<.004;
     if(quiet&&tick&&now-tick<40){requestAnimationFrame(draw);return}
     const dt=tick?Math.min(.08,(now-tick)/1000):0;
     tick=now;
@@ -502,5 +487,4 @@ if(touch){
 }else{
   notice('desktopHint',2200);
 }
-el('pick').classList.add('hint');
 requestAnimationFrame(draw);
